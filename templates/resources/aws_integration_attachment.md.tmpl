@@ -1,0 +1,53 @@
+---
+page_title: "{{.Name}} {{.Type}} - {{.ProviderName}}"
+subcategory: "Cloud"
+description: |-
+{{ .Description | plainmarkdown | trimspace | prefixlines "  " }}
+---
+
+# {{.Name}} ({{.Type}})
+
+{{ .Description | trimspace }}
+
+## Infraweave Documentation
+
+- [Create `PUT /api/v1/stacks/{stackId}/aws-integrations/{awsIntegrationId}`](https://github.com/weaveplatform/infraweave/blob/4afb6844b4c9/api/api.openapi.yaml#L19729)
+- [Read `GET /api/v1/aws-integrations/{awsIntegrationId}`](https://github.com/weaveplatform/infraweave/blob/4afb6844b4c9/api/api.openapi.yaml#L3763)
+- [Update `PUT /api/v1/aws-integration-attachments/{attachmentId}`](https://github.com/weaveplatform/infraweave/blob/4afb6844b4c9/api/api.openapi.yaml#L3456)
+- [Delete `DELETE /api/v1/aws-integration-attachments/{attachmentId}`](https://github.com/weaveplatform/infraweave/blob/4afb6844b4c9/api/api.openapi.yaml#L3408)
+
+## Infraweave API Permissions
+
+The provider declares the following actions for this {{.Type | lower}}. The actions needed depend on the operation and target.
+
+**Required:**
+- `SPACE_READ`
+- `STACK_AWS_INTEGRATION_ATTACH`
+- `STACK_AWS_INTEGRATION_DETACH`
+- `STACK_AWS_INTEGRATION_UPDATE`
+
+## Version History
+
+| Version | Status | Notes |
+|---------|--------|-------|
+| Unreleased | Experimental | Initial port from the Spacelift v1.62.0 schema |
+
+## Example Usage
+
+Each example is a separate configuration. Replace the sample identifiers with values from your account.
+
+### Stack scope
+
+{{ tffile "examples/resources/infraweave_aws_integration_attachment/resource.tf" }}
+
+### Module scope
+
+{{ tffile "examples/resources/infraweave_aws_integration_attachment/resource_module.tf" }}
+
+{{ .SchemaMarkdown | trimspace }}
+
+## Import
+
+Import is supported using the following syntax:
+
+{{ codefile "shell" "examples/resources/infraweave_aws_integration_attachment/import.sh" }}

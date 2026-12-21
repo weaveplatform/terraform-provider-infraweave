@@ -1,0 +1,104 @@
+---
+page_title: "{{.Name}} {{.Type}} - {{.ProviderName}}"
+subcategory: "Stacks"
+description: |-
+{{ .Description | plainmarkdown | trimspace | prefixlines "  " }}
+---
+
+# {{.Name}} ({{.Type}})
+
+{{ .Description | trimspace }}
+
+## Infraweave Documentation
+
+- [Create `POST /api/v1/stacks`](https://github.com/weaveplatform/infraweave/blob/4afb6844b4c9/api/api.openapi.yaml#L18925)
+- [Read `GET /api/v1/stacks/{stackId}`](https://github.com/weaveplatform/infraweave/blob/4afb6844b4c9/api/api.openapi.yaml#L19272)
+- [Update `PUT /api/v1/stacks/{stackId}`](https://github.com/weaveplatform/infraweave/blob/4afb6844b4c9/api/api.openapi.yaml#L19387)
+- [Delete `DELETE /api/v1/stacks/{stackId}`](https://github.com/weaveplatform/infraweave/blob/4afb6844b4c9/api/api.openapi.yaml#L19211)
+
+## Infraweave API Permissions
+
+The provider declares the following actions for this {{.Type | lower}}. The actions needed depend on the operation and target.
+
+**Required:**
+- `SPACE_READ`
+- `STACK_CREATE`
+- `STACK_DELETE`
+
+## Version History
+
+| Version | Status | Notes |
+|---------|--------|-------|
+| Unreleased | Experimental | Initial port from the Spacelift v1.62.0 schema |
+
+## Example Usage
+
+Each example is a separate configuration. Replace the sample identifiers with values from your account.
+
+### GitHub Enterprise
+
+{{ tffile "examples/resources/infraweave_stack/resource.tf" }}
+
+### Azure DevOps
+
+{{ tffile "examples/resources/infraweave_stack/resource_azure_devops.tf" }}
+
+### Bitbucket Cloud
+
+{{ tffile "examples/resources/infraweave_stack/resource_bitbucket_cloud.tf" }}
+
+### Bitbucket Data Center
+
+{{ tffile "examples/resources/infraweave_stack/resource_bitbucket_datacenter.tf" }}
+
+### GitLab
+
+{{ tffile "examples/resources/infraweave_stack/resource_gitlab.tf" }}
+
+### Git repository by URL
+
+{{ tffile "examples/resources/infraweave_stack/resource_raw_git.tf" }}
+
+### Built-in repository
+
+{{ tffile "examples/resources/infraweave_stack/resource_spacelift_repo.tf" }}
+
+### Source from an origin
+
+{{ tffile "examples/resources/infraweave_stack/resource_origin.tf" }}
+
+### OpenTofu
+
+{{ tffile "examples/resources/infraweave_stack/resource_opentofu.tf" }}
+
+### Terragrunt
+
+{{ tffile "examples/resources/infraweave_stack/resource_terragrunt.tf" }}
+
+### Ansible
+
+{{ tffile "examples/resources/infraweave_stack/resource_ansible.tf" }}
+
+### AWS CloudFormation
+
+{{ tffile "examples/resources/infraweave_stack/resource_cloudformation.tf" }}
+
+### Kubernetes
+
+{{ tffile "examples/resources/infraweave_stack/resource_kubernetes.tf" }}
+
+### Pulumi
+
+{{ tffile "examples/resources/infraweave_stack/resource_pulumi.tf" }}
+
+### Migrate existing Terraform state
+
+{{ tffile "examples/resources/infraweave_stack/resource_migration.tf" }}
+
+{{ .SchemaMarkdown | trimspace }}
+
+## Import
+
+Import is supported using the following syntax:
+
+{{ codefile "shell" "examples/resources/infraweave_stack/import.sh" }}

@@ -1,0 +1,41 @@
+---
+page_title: "{{.Name}} {{.Type}} - {{.ProviderName}}"
+subcategory: "VCS"
+description: |-
+{{ .Description | plainmarkdown | trimspace | prefixlines "  " }}
+---
+
+# {{.Name}} ({{.Type}})
+
+{{ .Description | trimspace }}
+
+## Infraweave Documentation
+
+- [Create `POST /api/v1/repo-commits`](https://github.com/weaveplatform/infraweave/blob/4afb6844b4c9/api/reference/spacelift/spacelift.openapi.yaml#L36905) (reference only)
+- [Read `GET /api/v1/repos/{repoId}/file-history?path={path}`](https://github.com/weaveplatform/infraweave/blob/4afb6844b4c9/api/reference/spacelift/spacelift.openapi.yaml#L37242) (reference only)
+- [Update `POST /api/v1/repo-commits`](https://github.com/weaveplatform/infraweave/blob/4afb6844b4c9/api/reference/spacelift/spacelift.openapi.yaml#L36905) (reference only)
+- [Delete `POST /api/v1/repo-commits`](https://github.com/weaveplatform/infraweave/blob/4afb6844b4c9/api/reference/spacelift/spacelift.openapi.yaml#L36905) (reference only)
+
+## Infraweave API Permissions
+
+The provider does not declare specific actions for this {{.Type | lower}}. Check the API permissions for your deployment.
+
+## Version History
+
+| Version | Status | Notes |
+|---------|--------|-------|
+| Unreleased | Experimental | Initial port from the Spacelift v1.62.0 schema |
+
+## Example Usage
+
+### Repo file
+
+{{ tffile "examples/resources/infraweave_repo_file/resource.tf" }}
+
+{{ .SchemaMarkdown | trimspace }}
+
+## Import
+
+Import is supported using the following syntax:
+
+{{ codefile "shell" "examples/resources/infraweave_repo_file/import.sh" }}

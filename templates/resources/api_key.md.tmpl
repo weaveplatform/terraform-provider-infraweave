@@ -1,0 +1,53 @@
+---
+page_title: "{{.Name}} {{.Type}} - {{.ProviderName}}"
+subcategory: "Access"
+description: |-
+{{ .Description | plainmarkdown | trimspace | prefixlines "  " }}
+---
+
+# {{.Name}} ({{.Type}})
+
+{{ .Description | trimspace }}
+
+## Infraweave Documentation
+
+- [Create `POST /api/v1/api-keys`](https://github.com/weaveplatform/infraweave/blob/4afb6844b4c9/api/api.openapi.yaml#L1585)
+- [Read `GET /api/v1/api-keys/{apiKeyId}`](https://github.com/weaveplatform/infraweave/blob/4afb6844b4c9/api/api.openapi.yaml#L1885)
+- [Update `PUT /api/v1/api-keys/{apiKeyId}`](https://github.com/weaveplatform/infraweave/blob/4afb6844b4c9/api/api.openapi.yaml#L1997)
+- [Delete `DELETE /api/v1/api-keys/{apiKeyId}`](https://github.com/weaveplatform/infraweave/blob/4afb6844b4c9/api/api.openapi.yaml#L1835)
+
+## Infraweave API Permissions
+
+The provider declares the following actions for this {{.Type | lower}}. The actions needed depend on the operation and target.
+
+**Required:**
+- `API_KEY_CREATE`
+- `API_KEY_DELETE`
+- `API_KEY_READ`
+- `API_KEY_UPDATE`
+
+## Version History
+
+| Version | Status | Notes |
+|---------|--------|-------|
+| Unreleased | Experimental | Initial port from the Spacelift v1.62.0 schema |
+
+## Example Usage
+
+Each example is a separate configuration. Replace the sample identifiers with values from your account.
+
+### Secret key with group membership
+
+{{ tffile "examples/resources/infraweave_api_key/resource.tf" }}
+
+### OIDC federation for a GitHub Actions branch
+
+{{ tffile "examples/resources/infraweave_api_key/resource_oidc.tf" }}
+
+{{ .SchemaMarkdown | trimspace }}
+
+## Import
+
+Import is supported using the following syntax:
+
+{{ codefile "shell" "examples/resources/infraweave_api_key/import.sh" }}

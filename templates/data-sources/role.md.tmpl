@@ -1,0 +1,26 @@
+---
+page_title: "{{.Name}} {{.Type}} - {{.ProviderName}}"
+subcategory: "Access"
+description: |-
+{{ .Description | plainmarkdown | trimspace | prefixlines "  " }}
+---
+
+# {{.Name}} ({{.Type}})
+
+{{ .Description | trimspace }}
+
+## Infraweave Documentation
+
+- [Read role](https://github.com/weaveplatform/infraweave/blob/4afb6844b4c9/api/api.openapi.yaml#L15384)
+
+## Example Usage
+
+### Look up by role id
+
+{{ tffile "examples/data-sources/infraweave_role/data-source_by_role_id.tf" }}
+
+### Look up by slug
+
+{{ tffile "examples/data-sources/infraweave_role/data-source_by_slug.tf" }}
+
+{{ .SchemaMarkdown | trimspace }}

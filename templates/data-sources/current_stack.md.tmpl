@@ -1,0 +1,26 @@
+---
+page_title: "{{.Name}} {{.Type}} - {{.ProviderName}}"
+subcategory: "Stacks"
+description: |-
+{{ .Description | plainmarkdown | trimspace | prefixlines "  " }}
+---
+
+# {{.Name}} ({{.Type}})
+
+{{ .Description | trimspace }}
+
+## Infraweave Documentation
+
+- [Read current stack](https://github.com/weaveplatform/infraweave/blob/4afb6844b4c9/api/api.openapi.yaml#L19272)
+
+## Example Usage
+
+### Read current stack
+
+{{ tffile "examples/data-sources/infraweave_current_stack/data-source.tf" }}
+
+### Discover output names in the current run
+
+{{ tffile "examples/data-sources/infraweave_current_stack/data-source_connected.tf" }}
+
+{{ .SchemaMarkdown | trimspace }}

@@ -1,0 +1,47 @@
+---
+page_title: "{{.Name}} {{.Type}} - {{.ProviderName}}"
+subcategory: "Stacks"
+description: |-
+{{ .Description | plainmarkdown | trimspace | prefixlines "  " }}
+---
+
+# {{.Name}} ({{.Type}})
+
+{{ .Description | trimspace }}
+
+## Infraweave Documentation
+
+- [Create `POST /api/v1/stacks/{stackId}/runs`](https://github.com/weaveplatform/infraweave/blob/4afb6844b4c9/api/api.openapi.yaml#L21777)
+- [Read `GET /api/v1/runs/{runId}`](https://github.com/weaveplatform/infraweave/blob/4afb6844b4c9/api/api.openapi.yaml#L15840)
+
+## Infraweave API Permissions
+
+The provider declares the following actions for this {{.Type | lower}}. The actions needed depend on the operation and target.
+
+**Required:**
+- `RUN_TRIGGER`
+- `SPACE_READ`
+
+## Version History
+
+| Version | Status | Notes |
+|---------|--------|-------|
+| Unreleased | Experimental | Initial port from the Spacelift v1.62.0 schema |
+
+## Example Usage
+
+Each example is a separate configuration. Replace the sample identifiers with values from your account.
+
+### Run
+
+{{ tffile "examples/resources/infraweave_run/resource.tf" }}
+
+### Tracked run without waiting
+
+{{ tffile "examples/resources/infraweave_run/resource_tracked.tf" }}
+
+{{ .SchemaMarkdown | trimspace }}
+
+## Import
+
+This resource does not support import by ID.

@@ -1,0 +1,32 @@
+---
+page_title: "{{.Name}} {{.Type}} - {{.ProviderName}}"
+subcategory: "Workers"
+description: |-
+  Discover infraweave_worker_pool identities using Terraform query.
+---
+
+# {{.Name}} ({{.Type}})
+
+Discover infraweave_worker_pool identities using Terraform query.
+
+## Infraweave REST API
+
+- `/api/v1/worker-pools`
+
+Run `terraform query` with Terraform 1.14 or later. For a full read, replace the sample ID with an identity from the discovery query.
+
+## Example Usage
+
+### Discover available identities
+
+{{ tffile "examples/list-resources/infraweave_worker_pool/list_all.tfquery.hcl" }}
+
+### Match an exact display name
+
+{{ tffile "examples/list-resources/infraweave_worker_pool/list_by_name.tfquery.hcl" }}
+
+### Read the full resource by exact identity
+
+{{ tffile "examples/list-resources/infraweave_worker_pool/list_by_id.tfquery.hcl" }}
+
+{{ .SchemaMarkdown | trimspace }}

@@ -1,0 +1,2811 @@
+{
+  "accountUpdateDefaultWorkerPoolRunnerImages": [
+    "POST",
+    "/account/update-default-worker-pool-runner-images",
+    [
+      "privateWorkerPoolRunnerImage",
+      "publicWorkerPoolRunnerImage"
+    ],
+    {
+      "privateWorkerPoolRunnerImage": [],
+      "publicWorkerPoolRunnerImage": []
+    },
+    null
+  ],
+  "accountUpdateSecurityEmail": [
+    "POST",
+    "/account/update-security-email",
+    [
+      "securityEmail"
+    ],
+    {
+      "securityEmail": []
+    },
+    [
+      "securityEmail"
+    ]
+  ],
+  "actionCatalogue": [
+    "GET",
+    "/actions",
+    [],
+    {},
+    null
+  ],
+  "aiIntegration": [
+    "GET",
+    "/ai-integrations/{aiIntegrationId}",
+    [],
+    {},
+    null
+  ],
+  "aiIntegrationCreate": [
+    "POST",
+    "/ai-integrations",
+    [
+      "apiKey",
+      "baseURL",
+      "description",
+      "labels",
+      "models",
+      "name",
+      "provider",
+      "providerConfig",
+      "providerIntegrationId",
+      "space"
+    ],
+    {
+      "apiKey": [],
+      "baseURL": [],
+      "description": [],
+      "labels": [],
+      "models": [],
+      "name": [],
+      "provider": [],
+      "providerConfig": [
+        "bedrock"
+      ],
+      "providerIntegrationId": [],
+      "space": []
+    },
+    [
+      "name",
+      "provider"
+    ]
+  ],
+  "aiIntegrationDelete": [
+    "DELETE",
+    "/ai-integrations/{aiIntegrationId}",
+    [],
+    {},
+    null
+  ],
+  "aiIntegrationUpdate": [
+    "PUT",
+    "/ai-integrations/{aiIntegrationId}",
+    [
+      "apiKey",
+      "baseURL",
+      "description",
+      "labels",
+      "models",
+      "name",
+      "provider",
+      "providerConfig",
+      "providerIntegrationId",
+      "space"
+    ],
+    {
+      "apiKey": [],
+      "baseURL": [],
+      "description": [],
+      "labels": [],
+      "models": [],
+      "name": [],
+      "provider": [],
+      "providerConfig": [
+        "bedrock"
+      ],
+      "providerIntegrationId": [],
+      "space": []
+    },
+    [
+      "name",
+      "provider"
+    ]
+  ],
+  "aiIntegrations": [
+    "GET",
+    "/ai-integrations",
+    [],
+    {},
+    null
+  ],
+  "apiKey": [
+    "GET",
+    "/api-keys/{apiKeyId}",
+    [],
+    {},
+    null
+  ],
+  "apiKeyCreate": [
+    "POST",
+    "/api-keys",
+    [
+      "accessRules",
+      "description",
+      "expiresAt",
+      "machine",
+      "name",
+      "oidc",
+      "roleBindings",
+      "teams"
+    ],
+    {
+      "accessRules": [],
+      "description": [],
+      "expiresAt": [],
+      "machine": [],
+      "name": [],
+      "oidc": [
+        "claimMappings",
+        "clientId",
+        "issuer",
+        "subjectExpression"
+      ],
+      "roleBindings": [],
+      "teams": []
+    },
+    [
+      "name",
+      "teams"
+    ]
+  ],
+  "apiKeyDelete": [
+    "DELETE",
+    "/api-keys/{apiKeyId}",
+    [],
+    {},
+    null
+  ],
+  "apiKeyUpdate": [
+    "PUT",
+    "/api-keys/{apiKeyId}",
+    [
+      "description",
+      "name",
+      "oidcClaimMappings",
+      "teams"
+    ],
+    {
+      "description": [],
+      "name": [],
+      "oidcClaimMappings": [
+        "entries"
+      ],
+      "teams": []
+    },
+    null
+  ],
+  "auditTrailDeleteWebhook": [
+    "POST",
+    "/audit-trail/delete-webhook",
+    [],
+    {},
+    null
+  ],
+  "auditTrailSetWebhook": [
+    "POST",
+    "/audit-trail/set-webhook",
+    [
+      "customHeaders",
+      "enabled",
+      "endpoint",
+      "includeRuns",
+      "retryOnFailure",
+      "secret"
+    ],
+    {
+      "customHeaders": [],
+      "enabled": [],
+      "endpoint": [],
+      "includeRuns": [],
+      "retryOnFailure": [],
+      "secret": []
+    },
+    [
+      "enabled",
+      "endpoint"
+    ]
+  ],
+  "auditTrailWebhook": [
+    "GET",
+    "/audit-trail/webhook",
+    [],
+    {},
+    null
+  ],
+  "awsIntegration": [
+    "GET",
+    "/aws-integrations/{awsIntegrationId}",
+    [],
+    {},
+    null
+  ],
+  "awsIntegrationAttach": [
+    "PUT",
+    "/stacks/{stackId}/aws-integrations/{awsIntegrationId}",
+    [
+      "read",
+      "write"
+    ],
+    {
+      "read": [],
+      "write": []
+    },
+    [
+      "read",
+      "write"
+    ]
+  ],
+  "awsIntegrationAttachmentUpdate": [
+    "PUT",
+    "/aws-integration-attachments/{attachmentId}",
+    [
+      "read",
+      "write"
+    ],
+    {
+      "read": [],
+      "write": []
+    },
+    [
+      "read",
+      "write"
+    ]
+  ],
+  "awsIntegrationCreate": [
+    "POST",
+    "/aws-integrations",
+    [
+      "autoattachEnabled",
+      "durationSeconds",
+      "externalID",
+      "generateCredentialsInWorker",
+      "labels",
+      "name",
+      "region",
+      "roleArn",
+      "space",
+      "tagAssumeRole",
+      "workerAssumeWith"
+    ],
+    {
+      "autoattachEnabled": [],
+      "durationSeconds": [],
+      "externalID": [],
+      "generateCredentialsInWorker": [],
+      "labels": [],
+      "name": [],
+      "region": [],
+      "roleArn": [],
+      "space": [],
+      "tagAssumeRole": [],
+      "workerAssumeWith": []
+    },
+    [
+      "generateCredentialsInWorker",
+      "labels",
+      "name",
+      "roleArn"
+    ]
+  ],
+  "awsIntegrationDelete": [
+    "DELETE",
+    "/aws-integrations/{awsIntegrationId}",
+    [],
+    {},
+    null
+  ],
+  "awsIntegrationDetach": [
+    "DELETE",
+    "/aws-integration-attachments/{attachmentId}",
+    [],
+    {},
+    null
+  ],
+  "awsIntegrationUpdate": [
+    "PUT",
+    "/aws-integrations/{awsIntegrationId}",
+    [
+      "autoattachEnabled",
+      "durationSeconds",
+      "externalID",
+      "generateCredentialsInWorker",
+      "labels",
+      "name",
+      "region",
+      "roleArn",
+      "space",
+      "tagAssumeRole",
+      "workerAssumeWith"
+    ],
+    {
+      "autoattachEnabled": [],
+      "durationSeconds": [],
+      "externalID": [],
+      "generateCredentialsInWorker": [],
+      "labels": [],
+      "name": [],
+      "region": [],
+      "roleArn": [],
+      "space": [],
+      "tagAssumeRole": [],
+      "workerAssumeWith": []
+    },
+    [
+      "durationSeconds",
+      "externalID",
+      "generateCredentialsInWorker",
+      "labels",
+      "name",
+      "roleArn"
+    ]
+  ],
+  "awsIntegrations": [
+    "GET",
+    "/aws-integrations",
+    [],
+    {},
+    null
+  ],
+  "azureDevOpsRepoIntegration": [
+    "GET",
+    "/azure-dev-ops-repo-integrations/{azureDevOpsRepoIntegrationId}",
+    [],
+    {},
+    null
+  ],
+  "azureDevOpsRepoIntegrationCreate": [
+    "POST",
+    "/azure-dev-ops-repo-integrations",
+    [
+      "accessibleProjects",
+      "customInput",
+      "organizationURL",
+      "personalAccessToken",
+      "userFacingHost"
+    ],
+    {
+      "accessibleProjects": [],
+      "customInput": [
+        "description",
+        "isDefault",
+        "labels",
+        "name",
+        "spaceID",
+        "useGitCheckout",
+        "vcsCheckOptions",
+        "vcsChecks"
+      ],
+      "organizationURL": [],
+      "personalAccessToken": [],
+      "userFacingHost": []
+    },
+    [
+      "organizationURL",
+      "personalAccessToken"
+    ]
+  ],
+  "azureDevOpsRepoIntegrationDelete": [
+    "DELETE",
+    "/azure-dev-ops-repo-integrations/{azureDevOpsRepoIntegrationId}",
+    [],
+    {},
+    null
+  ],
+  "azureDevOpsRepoIntegrationUpdate": [
+    "PUT",
+    "/azure-dev-ops-repo-integrations/{azureDevOpsRepoIntegrationId}",
+    [
+      "accessibleProjects",
+      "customInput",
+      "organizationURL",
+      "personalAccessToken",
+      "userFacingHost"
+    ],
+    {
+      "accessibleProjects": [],
+      "customInput": [
+        "description",
+        "labels",
+        "space",
+        "useGitCheckout",
+        "vcsCheckOptions",
+        "vcsChecks"
+      ],
+      "organizationURL": [],
+      "personalAccessToken": [],
+      "userFacingHost": []
+    },
+    [
+      "customInput",
+      "organizationURL"
+    ]
+  ],
+  "azureIntegration": [
+    "GET",
+    "/azure-integrations/{azureIntegrationId}",
+    [],
+    {},
+    null
+  ],
+  "azureIntegrationAttach": [
+    "PUT",
+    "/stacks/{stackId}/azure-integrations/{azureIntegrationId}",
+    [
+      "read",
+      "subscriptionId",
+      "write"
+    ],
+    {
+      "read": [],
+      "subscriptionId": [],
+      "write": []
+    },
+    [
+      "read",
+      "write"
+    ]
+  ],
+  "azureIntegrationAttachmentUpdate": [
+    "PUT",
+    "/azure-integration-attachments/{attachmentId}",
+    [
+      "read",
+      "subscriptionId",
+      "write"
+    ],
+    {
+      "read": [],
+      "subscriptionId": [],
+      "write": []
+    },
+    [
+      "read",
+      "write"
+    ]
+  ],
+  "azureIntegrationConsentClear": [
+    "POST",
+    "/azure-integrations/{azureIntegrationId}/consent-clear",
+    [],
+    {},
+    null
+  ],
+  "azureIntegrationConsentConfirm": [
+    "POST",
+    "/azure-integrations/{azureIntegrationId}/consent-confirm",
+    [],
+    {},
+    null
+  ],
+  "azureIntegrationCreate": [
+    "POST",
+    "/azure-integrations",
+    [
+      "autoattachEnabled",
+      "credentialType",
+      "defaultSubscriptionId",
+      "labels",
+      "name",
+      "space",
+      "tenantID"
+    ],
+    {
+      "autoattachEnabled": [],
+      "credentialType": [],
+      "defaultSubscriptionId": [],
+      "labels": [],
+      "name": [],
+      "space": [],
+      "tenantID": []
+    },
+    [
+      "labels",
+      "name",
+      "tenantID"
+    ]
+  ],
+  "azureIntegrationDelete": [
+    "DELETE",
+    "/azure-integrations/{azureIntegrationId}",
+    [],
+    {},
+    null
+  ],
+  "azureIntegrationDetach": [
+    "DELETE",
+    "/azure-integration-attachments/{attachmentId}",
+    [],
+    {},
+    null
+  ],
+  "azureIntegrationUpdate": [
+    "PUT",
+    "/azure-integrations/{azureIntegrationId}",
+    [
+      "autoattachEnabled",
+      "credentialType",
+      "defaultSubscriptionId",
+      "labels",
+      "name",
+      "space"
+    ],
+    {
+      "autoattachEnabled": [],
+      "credentialType": [],
+      "defaultSubscriptionId": [],
+      "labels": [],
+      "name": [],
+      "space": []
+    },
+    [
+      "labels",
+      "name"
+    ]
+  ],
+  "azureIntegrations": [
+    "GET",
+    "/azure-integrations",
+    [],
+    {},
+    null
+  ],
+  "bitbucketCloudIntegration": [
+    "GET",
+    "/bitbucket-cloud-integrations/{bitbucketCloudIntegrationId}",
+    [],
+    {},
+    null
+  ],
+  "bitbucketDatacenterIntegration": [
+    "GET",
+    "/bitbucket-datacenter-integrations/{bitbucketDatacenterIntegrationId}",
+    [],
+    {},
+    null
+  ],
+  "bitbucketDatacenterIntegrationCreate": [
+    "POST",
+    "/bitbucket-datacenter-integrations",
+    [
+      "accessToken",
+      "apiHost",
+      "customInput",
+      "userFacingHost",
+      "username"
+    ],
+    {
+      "accessToken": [],
+      "apiHost": [],
+      "customInput": [
+        "description",
+        "isDefault",
+        "labels",
+        "name",
+        "spaceID",
+        "useGitCheckout",
+        "vcsCheckOptions",
+        "vcsChecks"
+      ],
+      "userFacingHost": [],
+      "username": []
+    },
+    [
+      "accessToken",
+      "apiHost",
+      "userFacingHost"
+    ]
+  ],
+  "bitbucketDatacenterIntegrationDelete": [
+    "DELETE",
+    "/bitbucket-datacenter-integrations/{bitbucketDatacenterIntegrationId}",
+    [],
+    {},
+    null
+  ],
+  "bitbucketDatacenterIntegrationUpdate": [
+    "PUT",
+    "/bitbucket-datacenter-integrations/{bitbucketDatacenterIntegrationId}",
+    [
+      "accessToken",
+      "apiHost",
+      "customInput",
+      "userFacingHost",
+      "username"
+    ],
+    {
+      "accessToken": [],
+      "apiHost": [],
+      "customInput": [
+        "description",
+        "labels",
+        "space",
+        "useGitCheckout",
+        "vcsCheckOptions",
+        "vcsChecks"
+      ],
+      "userFacingHost": [],
+      "username": []
+    },
+    [
+      "apiHost",
+      "customInput",
+      "userFacingHost"
+    ]
+  ],
+  "blueprint": [
+    "GET",
+    "/blueprints/{blueprintId}",
+    [],
+    {},
+    null
+  ],
+  "blueprintCreate": [
+    "POST",
+    "/blueprints",
+    [
+      "description",
+      "labels",
+      "name",
+      "space",
+      "state",
+      "template"
+    ],
+    {
+      "description": [],
+      "labels": [],
+      "name": [],
+      "space": [],
+      "state": [],
+      "template": []
+    },
+    [
+      "labels",
+      "name",
+      "space",
+      "state"
+    ]
+  ],
+  "blueprintDelete": [
+    "DELETE",
+    "/blueprints/{blueprintId}",
+    [],
+    {},
+    null
+  ],
+  "blueprintUpdate": [
+    "PUT",
+    "/blueprints/{blueprintId}",
+    [
+      "description",
+      "labels",
+      "name",
+      "space",
+      "state",
+      "template"
+    ],
+    {
+      "description": [],
+      "labels": [],
+      "name": [],
+      "space": [],
+      "state": [],
+      "template": []
+    },
+    [
+      "labels",
+      "name",
+      "space",
+      "state"
+    ]
+  ],
+  "context": [
+    "GET",
+    "/contexts/{contextId}",
+    [],
+    {},
+    null
+  ],
+  "contextAttach": [
+    "PUT",
+    "/stacks/{stackId}/contexts/{contextId}",
+    [
+      "priority"
+    ],
+    {
+      "priority": []
+    },
+    [
+      "priority"
+    ]
+  ],
+  "contextCreateV2": [
+    "POST",
+    "/contexts",
+    [
+      "configAttachments",
+      "description",
+      "hooks",
+      "labels",
+      "name",
+      "space",
+      "stackAttachments"
+    ],
+    {
+      "configAttachments": [],
+      "description": [],
+      "hooks": [
+        "afterApply",
+        "afterDestroy",
+        "afterInit",
+        "afterPerform",
+        "afterPlan",
+        "afterRun",
+        "beforeApply",
+        "beforeDestroy",
+        "beforeInit",
+        "beforePerform",
+        "beforePlan"
+      ],
+      "labels": [],
+      "name": [],
+      "space": [],
+      "stackAttachments": []
+    },
+    [
+      "name"
+    ]
+  ],
+  "contextDelete": [
+    "DELETE",
+    "/contexts/{contextId}",
+    [],
+    {},
+    null
+  ],
+  "contextDetach": [
+    "DELETE",
+    "/context-attachments/{attachmentId}",
+    [],
+    {},
+    null
+  ],
+  "contextUpdateV2": [
+    "PUT",
+    "/contexts/{contextId}",
+    [
+      "input",
+      "replaceConfigElements"
+    ],
+    {
+      "input": [
+        "configAttachments",
+        "description",
+        "hooks",
+        "labels",
+        "name",
+        "space",
+        "stackAttachments"
+      ],
+      "replaceConfigElements": []
+    },
+    [
+      "input"
+    ]
+  ],
+  "contexts": [
+    "GET",
+    "/contexts",
+    [],
+    {},
+    null
+  ],
+  "defaultPrivateWorkerPoolRunnerImage": [
+    "GET",
+    "/default-private-worker-pool-runner-image",
+    [],
+    {},
+    null
+  ],
+  "githubEnterpriseIntegration": [
+    "GET",
+    "/github-enterprise-integrations/{githubEnterpriseIntegrationId}",
+    [],
+    {},
+    null
+  ],
+  "gitlabIntegration": [
+    "GET",
+    "/gitlab-integrations/{gitlabIntegrationId}",
+    [],
+    {},
+    null
+  ],
+  "gitlabIntegrationCreate": [
+    "POST",
+    "/gitlab-integrations",
+    [
+      "apiHost",
+      "customInput",
+      "privateToken",
+      "userFacingHost"
+    ],
+    {
+      "apiHost": [],
+      "customInput": [
+        "description",
+        "isDefault",
+        "labels",
+        "name",
+        "spaceID",
+        "useGitCheckout",
+        "vcsCheckOptions",
+        "vcsChecks"
+      ],
+      "privateToken": [],
+      "userFacingHost": []
+    },
+    [
+      "apiHost",
+      "privateToken"
+    ]
+  ],
+  "gitlabIntegrationDelete": [
+    "DELETE",
+    "/gitlab-integrations/{gitlabIntegrationId}",
+    [],
+    {},
+    null
+  ],
+  "gitlabIntegrationUpdate": [
+    "PUT",
+    "/gitlab-integrations/{gitlabIntegrationId}",
+    [
+      "apiHost",
+      "customInput",
+      "privateToken",
+      "userFacingHost"
+    ],
+    {
+      "apiHost": [],
+      "customInput": [
+        "description",
+        "labels",
+        "space",
+        "useGitCheckout",
+        "vcsCheckOptions",
+        "vcsChecks"
+      ],
+      "privateToken": [],
+      "userFacingHost": []
+    },
+    [
+      "customInput"
+    ]
+  ],
+  "gitlabWebhooksEndpoint": [
+    "GET",
+    "/gitlab-webhooks-endpoint",
+    [],
+    {},
+    null
+  ],
+  "id": [
+    "GET",
+    "/id",
+    [],
+    {},
+    null
+  ],
+  "managedUser": [
+    "GET",
+    "/managed-users/{managedUserId}",
+    [],
+    {},
+    null
+  ],
+  "managedUserDelete": [
+    "DELETE",
+    "/managed-users/{managedUserId}",
+    [],
+    {},
+    null
+  ],
+  "managedUserGroup": [
+    "GET",
+    "/managed-user-groups/{managedUserGroupId}",
+    [],
+    {},
+    null
+  ],
+  "managedUserGroupCreateV2": [
+    "POST",
+    "/managed-user-groups",
+    [
+      "description",
+      "groupName",
+      "roleBindings"
+    ],
+    {
+      "description": [],
+      "groupName": [],
+      "roleBindings": []
+    },
+    [
+      "groupName",
+      "roleBindings"
+    ]
+  ],
+  "managedUserGroupDelete": [
+    "DELETE",
+    "/managed-user-groups/{managedUserGroupId}",
+    [],
+    {},
+    null
+  ],
+  "managedUserGroupUpdateV2": [
+    "PUT",
+    "/managed-user-groups/{managedUserGroupId}",
+    [
+      "description"
+    ],
+    {
+      "description": []
+    },
+    null
+  ],
+  "managedUserInviteV2": [
+    "POST",
+    "/managed-users",
+    [
+      "invitationEmail",
+      "roleBindings",
+      "slackMemberID",
+      "username"
+    ],
+    {
+      "invitationEmail": [],
+      "roleBindings": [],
+      "slackMemberID": [],
+      "username": []
+    },
+    [
+      "roleBindings",
+      "username"
+    ]
+  ],
+  "managedUserUpdate": [
+    "PUT",
+    "/managed-users/{managedUserId}",
+    [
+      "accessRules",
+      "slackMemberID"
+    ],
+    {
+      "accessRules": [],
+      "slackMemberID": []
+    },
+    [
+      "accessRules"
+    ]
+  ],
+  "module": [
+    "GET",
+    "/modules/{moduleId}",
+    [],
+    {},
+    null
+  ],
+  "moduleCreate": [
+    "POST",
+    "/modules",
+    [
+      "name",
+      "namespace",
+      "provider",
+      "repository",
+      "repositoryURL",
+      "space",
+      "terraformProvider",
+      "updateInput",
+      "vcsIntegrationId",
+      "workflowTool"
+    ],
+    {
+      "name": [],
+      "namespace": [],
+      "provider": [],
+      "repository": [],
+      "repositoryURL": [],
+      "space": [],
+      "terraformProvider": [],
+      "updateInput": [
+        "administrative",
+        "branch",
+        "description",
+        "gitSparseCheckoutPaths",
+        "githubActionDeploy",
+        "isDisabled",
+        "labels",
+        "localPreviewEnabled",
+        "projectRoot",
+        "protectFromDeletion",
+        "runnerImage",
+        "skipVendorBinaryDownload",
+        "space",
+        "workerPool"
+      ],
+      "vcsIntegrationId": [],
+      "workflowTool": []
+    },
+    [
+      "repository",
+      "updateInput"
+    ]
+  ],
+  "moduleDelete": [
+    "DELETE",
+    "/modules/{moduleId}",
+    [],
+    {},
+    null
+  ],
+  "moduleUpdateV2": [
+    "PUT",
+    "/modules/{moduleId}",
+    [
+      "administrative",
+      "branch",
+      "description",
+      "gitSparseCheckoutPaths",
+      "githubActionDeploy",
+      "labels",
+      "localPreviewEnabled",
+      "namespace",
+      "projectRoot",
+      "protectFromDeletion",
+      "provider",
+      "repository",
+      "repositoryURL",
+      "runnerImage",
+      "skipVendorBinaryDownload",
+      "space",
+      "vcsIntegrationId",
+      "workerPool",
+      "workflowTool"
+    ],
+    {
+      "administrative": [],
+      "branch": [],
+      "description": [],
+      "gitSparseCheckoutPaths": [],
+      "githubActionDeploy": [],
+      "labels": [],
+      "localPreviewEnabled": [],
+      "namespace": [],
+      "projectRoot": [],
+      "protectFromDeletion": [],
+      "provider": [],
+      "repository": [],
+      "repositoryURL": [],
+      "runnerImage": [],
+      "skipVendorBinaryDownload": [],
+      "space": [],
+      "vcsIntegrationId": [],
+      "workerPool": [],
+      "workflowTool": []
+    },
+    [
+      "branch",
+      "repository"
+    ]
+  ],
+  "modules": [
+    "GET",
+    "/modules",
+    [],
+    {},
+    null
+  ],
+  "namedWebhooksIntegration": [
+    "GET",
+    "/named-webhooks-integrations/{namedWebhooksIntegrationId}",
+    [],
+    {},
+    null
+  ],
+  "namedWebhooksIntegrationCreate": [
+    "POST",
+    "/named-webhooks-integrations",
+    [
+      "enabled",
+      "endpoint",
+      "labels",
+      "name",
+      "retryOnFailure",
+      "secret",
+      "space"
+    ],
+    {
+      "enabled": [],
+      "endpoint": [],
+      "labels": [],
+      "name": [],
+      "retryOnFailure": [],
+      "secret": [],
+      "space": []
+    },
+    [
+      "enabled",
+      "endpoint",
+      "labels",
+      "name",
+      "space"
+    ]
+  ],
+  "namedWebhooksIntegrationDelete": [
+    "DELETE",
+    "/named-webhooks-integrations/{namedWebhooksIntegrationId}",
+    [],
+    {},
+    null
+  ],
+  "namedWebhooksIntegrationDeleteHeaders": [
+    "POST",
+    "/named-webhooks-integrations/{namedWebhooksIntegrationId}/delete-headers",
+    [
+      "headerKeys"
+    ],
+    {
+      "headerKeys": []
+    },
+    [
+      "headerKeys"
+    ]
+  ],
+  "namedWebhooksIntegrationSetHeaders": [
+    "POST",
+    "/named-webhooks-integrations/{namedWebhooksIntegrationId}/set-headers",
+    [
+      "entries"
+    ],
+    {
+      "entries": []
+    },
+    [
+      "entries"
+    ]
+  ],
+  "namedWebhooksIntegrationUpdate": [
+    "PUT",
+    "/named-webhooks-integrations/{namedWebhooksIntegrationId}",
+    [
+      "enabled",
+      "endpoint",
+      "labels",
+      "name",
+      "retryOnFailure",
+      "secret",
+      "space"
+    ],
+    {
+      "enabled": [],
+      "endpoint": [],
+      "labels": [],
+      "name": [],
+      "retryOnFailure": [],
+      "secret": [],
+      "space": []
+    },
+    [
+      "enabled",
+      "endpoint",
+      "labels",
+      "name",
+      "space"
+    ]
+  ],
+  "outgoingIPAddresses": [
+    "GET",
+    "/outgoing-ip-addresses",
+    [],
+    {},
+    null
+  ],
+  "plugin": [
+    "GET",
+    "/plugins/{pluginId}",
+    [],
+    {},
+    null
+  ],
+  "pluginDelete": [
+    "DELETE",
+    "/plugins/{pluginId}",
+    [],
+    {},
+    null
+  ],
+  "pluginInstall": [
+    "POST",
+    "/plugins",
+    [
+      "labelIdentifier",
+      "labels",
+      "name",
+      "parameters",
+      "pluginTemplateID",
+      "space"
+    ],
+    {
+      "labelIdentifier": [],
+      "labels": [],
+      "name": [],
+      "parameters": [],
+      "pluginTemplateID": [],
+      "space": []
+    },
+    [
+      "labelIdentifier",
+      "name",
+      "pluginTemplateID",
+      "space"
+    ]
+  ],
+  "pluginTemplate": [
+    "GET",
+    "/plugin-templates/{pluginTemplateId}",
+    [],
+    {},
+    null
+  ],
+  "pluginTemplateCreate": [
+    "POST",
+    "/plugin-templates",
+    [
+      "description",
+      "labels",
+      "manifest",
+      "name"
+    ],
+    {
+      "description": [],
+      "labels": [],
+      "manifest": [],
+      "name": []
+    },
+    [
+      "manifest",
+      "name"
+    ]
+  ],
+  "pluginTemplateDelete": [
+    "DELETE",
+    "/plugin-templates/{pluginTemplateId}",
+    [],
+    {},
+    null
+  ],
+  "policies": [
+    "GET",
+    "/policies",
+    [],
+    {},
+    null
+  ],
+  "policy": [
+    "GET",
+    "/policies/{policyId}",
+    [],
+    {},
+    null
+  ],
+  "policyAttach": [
+    "PUT",
+    "/stacks/{stackId}/policies/{policyId}",
+    [],
+    {},
+    null
+  ],
+  "policyCreatev2": [
+    "POST",
+    "/policies",
+    [
+      "body",
+      "description",
+      "engineType",
+      "labels",
+      "name",
+      "policyTemplateULID",
+      "space",
+      "type"
+    ],
+    {
+      "body": [],
+      "description": [],
+      "engineType": [],
+      "labels": [],
+      "name": [],
+      "policyTemplateULID": [],
+      "space": [],
+      "type": []
+    },
+    [
+      "body",
+      "name",
+      "type"
+    ]
+  ],
+  "policyDelete": [
+    "DELETE",
+    "/policies/{policyId}",
+    [],
+    {},
+    null
+  ],
+  "policyDetach": [
+    "DELETE",
+    "/policy-attachments/{attachmentId}",
+    [],
+    {},
+    null
+  ],
+  "policyUpdatev2": [
+    "PUT",
+    "/policies/{policyId}",
+    [
+      "body",
+      "description",
+      "engineType",
+      "labels",
+      "name",
+      "space"
+    ],
+    {
+      "body": [],
+      "description": [],
+      "engineType": [],
+      "labels": [],
+      "name": [],
+      "space": []
+    },
+    [
+      "body",
+      "name"
+    ]
+  ],
+  "repo": [
+    "GET",
+    "/repos/{repoId}",
+    [],
+    {},
+    null
+  ],
+  "repoCommitCreate": [
+    "POST",
+    "/repo-commits",
+    [
+      "authorEmail",
+      "authorName",
+      "description",
+      "files",
+      "message",
+      "repoID"
+    ],
+    {
+      "authorEmail": [],
+      "authorName": [],
+      "description": [],
+      "files": [],
+      "message": [],
+      "repoID": []
+    },
+    [
+      "authorName",
+      "files",
+      "message",
+      "repoID"
+    ]
+  ],
+  "repoCreate": [
+    "POST",
+    "/repos",
+    [
+      "description",
+      "isDefault",
+      "labels",
+      "name",
+      "spaceID",
+      "vcsCheckOptions",
+      "vcsChecks"
+    ],
+    {
+      "description": [],
+      "isDefault": [],
+      "labels": [],
+      "name": [],
+      "spaceID": [],
+      "vcsCheckOptions": [
+        "individualFailuresOnly",
+        "individualSkipUnchanged"
+      ],
+      "vcsChecks": []
+    },
+    [
+      "name",
+      "spaceID"
+    ]
+  ],
+  "repoDelete": [
+    "DELETE",
+    "/repos/{repoId}",
+    [],
+    {},
+    null
+  ],
+  "repoFileHistory": [
+    "GET",
+    "/repos/{repoId}/file-history",
+    [],
+    {},
+    null
+  ],
+  "repoUpdate": [
+    "PUT",
+    "/repos/{repoId}",
+    [
+      "description",
+      "isDefault",
+      "labels",
+      "name",
+      "vcsCheckOptions",
+      "vcsChecks"
+    ],
+    {
+      "description": [],
+      "isDefault": [],
+      "labels": [],
+      "name": [],
+      "vcsCheckOptions": [
+        "individualFailuresOnly",
+        "individualSkipUnchanged"
+      ],
+      "vcsChecks": []
+    },
+    null
+  ],
+  "repos": [
+    "GET",
+    "/repos",
+    [],
+    {},
+    null
+  ],
+  "role": [
+    "GET",
+    "/roles/{roleId}",
+    [],
+    {},
+    null
+  ],
+  "roleCreate": [
+    "POST",
+    "/roles",
+    [
+      "actions",
+      "description",
+      "name"
+    ],
+    {
+      "actions": [],
+      "description": [],
+      "name": []
+    },
+    [
+      "actions",
+      "name"
+    ]
+  ],
+  "roleDelete": [
+    "DELETE",
+    "/roles/{roleId}",
+    [],
+    {},
+    null
+  ],
+  "roleUpdate": [
+    "PUT",
+    "/roles/{roleId}",
+    [
+      "Actions",
+      "description",
+      "name"
+    ],
+    {
+      "Actions": [],
+      "description": [],
+      "name": []
+    },
+    null
+  ],
+  "run": [
+    "GET",
+    "/runs/{runId}",
+    [],
+    {},
+    null
+  ],
+  "runTrigger": [
+    "POST",
+    "/stacks/{stackId}/runs",
+    [
+      "commitSha",
+      "forceApply",
+      "runType",
+      "runtimeConfig"
+    ],
+    {
+      "commitSha": [],
+      "forceApply": [],
+      "runType": [],
+      "runtimeConfig": [
+        "afterApply",
+        "afterDestroy",
+        "afterInit",
+        "afterPerform",
+        "afterPlan",
+        "afterRun",
+        "beforeApply",
+        "beforeDestroy",
+        "beforeInit",
+        "beforePerform",
+        "beforePlan",
+        "environment",
+        "gitSparseCheckoutPaths",
+        "projectRoot",
+        "runnerImage",
+        "yaml"
+      ]
+    },
+    null
+  ],
+  "savedFilter": [
+    "GET",
+    "/saved-filters/{savedFilterId}",
+    [],
+    {},
+    null
+  ],
+  "savedFilterCreate": [
+    "POST",
+    "/saved-filters",
+    [
+      "data",
+      "isPublic",
+      "name",
+      "type"
+    ],
+    {
+      "data": [],
+      "isPublic": [],
+      "name": [],
+      "type": []
+    },
+    [
+      "data",
+      "isPublic",
+      "name",
+      "type"
+    ]
+  ],
+  "savedFilterDelete": [
+    "DELETE",
+    "/saved-filters/{savedFilterId}",
+    [],
+    {},
+    null
+  ],
+  "savedFilterUpdate": [
+    "PUT",
+    "/saved-filters/{savedFilterId}",
+    [
+      "data",
+      "isPublic",
+      "name"
+    ],
+    {
+      "data": [],
+      "isPublic": [],
+      "name": []
+    },
+    [
+      "isPublic"
+    ]
+  ],
+  "savedFilters": [
+    "GET",
+    "/saved-filters",
+    [],
+    {},
+    null
+  ],
+  "securityEmail": [
+    "GET",
+    "/security-email",
+    [],
+    {},
+    null
+  ],
+  "space": [
+    "GET",
+    "/spaces/{spaceId}",
+    [],
+    {},
+    null
+  ],
+  "spaces": [
+    "GET",
+    "/spaces",
+    [],
+    {},
+    null
+  ],
+  "stack": [
+    "GET",
+    "/stacks/{stackId}",
+    [],
+    {},
+    null
+  ],
+  "stackConfigAdd": [
+    "POST",
+    "/stacks/{stackId}/configs",
+    [
+      "description",
+      "fileMode",
+      "id",
+      "type",
+      "value",
+      "writeOnly"
+    ],
+    {
+      "description": [],
+      "fileMode": [],
+      "id": [],
+      "type": [],
+      "value": [],
+      "writeOnly": []
+    },
+    [
+      "id",
+      "type",
+      "value",
+      "writeOnly"
+    ]
+  ],
+  "stackConfigDelete": [
+    "DELETE",
+    "/stacks/{stackId}/configs/{configId}",
+    [],
+    {},
+    null
+  ],
+  "stackConfigElement": [
+    "GET",
+    "/stacks/{stackId}/config-element",
+    [],
+    {},
+    null
+  ],
+  "stackConfigSet": [
+    "PUT",
+    "/stacks/{stackId}/configs/{configId}",
+    [
+      "description",
+      "fileMode",
+      "type",
+      "value",
+      "writeOnly"
+    ],
+    {
+      "description": [],
+      "fileMode": [],
+      "type": [],
+      "value": [],
+      "writeOnly": []
+    },
+    [
+      "type",
+      "writeOnly"
+    ]
+  ],
+  "stackCreate": [
+    "POST",
+    "/stacks",
+    [
+      "input",
+      "manageState",
+      "slug",
+      "stackObjectID"
+    ],
+    {
+      "input": [
+        "additionalProjectGlobs",
+        "administrative",
+        "afterApply",
+        "afterDestroy",
+        "afterInit",
+        "afterPerform",
+        "afterPlan",
+        "afterRun",
+        "autodeploy",
+        "autoretry",
+        "beforeApply",
+        "beforeDestroy",
+        "beforeInit",
+        "beforePerform",
+        "beforePlan",
+        "branch",
+        "description",
+        "enableSensitiveOutputUpload",
+        "enableWellKnownSecretMasking",
+        "gitSparseCheckoutPaths",
+        "githubActionDeploy",
+        "isDisabled",
+        "labels",
+        "localPreviewEnabled",
+        "name",
+        "namespace",
+        "oidcAudiences",
+        "projectRoot",
+        "protectFromDeletion",
+        "provider",
+        "repository",
+        "repositoryURL",
+        "runnerImage",
+        "skipVendorBinaryDownload",
+        "space",
+        "terraformVersion",
+        "vcsIntegrationId",
+        "vendorConfig",
+        "workerPool"
+      ],
+      "manageState": [],
+      "slug": [],
+      "stackObjectID": []
+    },
+    [
+      "input",
+      "manageState"
+    ]
+  ],
+  "stackDelete": [
+    "DELETE",
+    "/stacks/{stackId}",
+    [],
+    {},
+    null
+  ],
+  "stackDependenciesAddReference": [
+    "POST",
+    "/stack-dependencies/{stackDependencyId}/references",
+    [
+      "expression",
+      "inputName",
+      "outputName",
+      "triggerAlways",
+      "type"
+    ],
+    {
+      "expression": [],
+      "inputName": [],
+      "outputName": [],
+      "triggerAlways": [],
+      "type": []
+    },
+    [
+      "inputName",
+      "outputName"
+    ]
+  ],
+  "stackDependenciesDeleteReference": [
+    "DELETE",
+    "/stack-dependency-references/{referenceId}",
+    [],
+    {},
+    null
+  ],
+  "stackDependenciesUpdateReference": [
+    "PUT",
+    "/stack-dependency-references/{referenceId}",
+    [
+      "expression",
+      "inputName",
+      "outputName",
+      "triggerAlways",
+      "type"
+    ],
+    {
+      "expression": [],
+      "inputName": [],
+      "outputName": [],
+      "triggerAlways": [],
+      "type": []
+    },
+    [
+      "inputName",
+      "outputName"
+    ]
+  ],
+  "stackDependency": [
+    "GET",
+    "/stacks/{stackId}/dependency",
+    [],
+    {},
+    null
+  ],
+  "stackDependencyCreate": [
+    "POST",
+    "/stack-dependencies",
+    [
+      "dependsOnStackId",
+      "stackId",
+      "triggerAlways"
+    ],
+    {
+      "dependsOnStackId": [],
+      "stackId": [],
+      "triggerAlways": []
+    },
+    [
+      "dependsOnStackId",
+      "stackId"
+    ]
+  ],
+  "stackDependencyDelete": [
+    "DELETE",
+    "/stack-dependencies/{stackDependencyId}",
+    [],
+    {},
+    null
+  ],
+  "stackDependencyUpdate": [
+    "PUT",
+    "/stack-dependencies/{stackDependencyId}",
+    [
+      "triggerAlways"
+    ],
+    {
+      "triggerAlways": []
+    },
+    [
+      "triggerAlways"
+    ]
+  ],
+  "stackDisable": [
+    "POST",
+    "/stacks/{stackId}/disable",
+    [],
+    {},
+    null
+  ],
+  "stackEnable": [
+    "POST",
+    "/stacks/{stackId}/enable",
+    [],
+    {},
+    null
+  ],
+  "stackIntegrationAwsCreate": [
+    "PUT",
+    "/stacks/{stackId}/aws-role",
+    [
+      "durationSeconds",
+      "externalID",
+      "generateCredentialsInWorker",
+      "region",
+      "roleArn"
+    ],
+    {
+      "durationSeconds": [],
+      "externalID": [],
+      "generateCredentialsInWorker": [],
+      "region": [],
+      "roleArn": []
+    },
+    [
+      "roleArn"
+    ]
+  ],
+  "stackIntegrationAwsDelete": [
+    "DELETE",
+    "/stacks/{stackId}/aws-role",
+    [],
+    {},
+    null
+  ],
+  "stackIntegrationDriftDetectionCreate": [
+    "POST",
+    "/stacks/{stackId}/drift-detection",
+    [
+      "ignoreState",
+      "reconcile",
+      "schedule",
+      "timezone"
+    ],
+    {
+      "ignoreState": [],
+      "reconcile": [],
+      "schedule": [],
+      "timezone": []
+    },
+    [
+      "reconcile",
+      "schedule"
+    ]
+  ],
+  "stackIntegrationDriftDetectionDelete": [
+    "DELETE",
+    "/stacks/{stackId}/drift-detection",
+    [],
+    {},
+    null
+  ],
+  "stackIntegrationDriftDetectionUpdate": [
+    "PUT",
+    "/stacks/{stackId}/drift-detection",
+    [
+      "ignoreState",
+      "reconcile",
+      "schedule",
+      "timezone"
+    ],
+    {
+      "ignoreState": [],
+      "reconcile": [],
+      "schedule": [],
+      "timezone": []
+    },
+    [
+      "reconcile",
+      "schedule"
+    ]
+  ],
+  "stackIntegrationGcpCreate": [
+    "PUT",
+    "/stacks/{stackId}/gcp-service-account",
+    [
+      "audience",
+      "generateCredentialsInWorker",
+      "serviceAccountEmail",
+      "tokenScopes",
+      "workloadIdentityProvider"
+    ],
+    {
+      "audience": [],
+      "generateCredentialsInWorker": [],
+      "serviceAccountEmail": [],
+      "tokenScopes": [],
+      "workloadIdentityProvider": []
+    },
+    [
+      "tokenScopes"
+    ]
+  ],
+  "stackIntegrationGcpDelete": [
+    "DELETE",
+    "/stacks/{stackId}/gcp-service-account",
+    [],
+    {},
+    null
+  ],
+  "stackPolicyAttachment": [
+    "GET",
+    "/stacks/{stackId}/policy-attachment",
+    [],
+    {},
+    null
+  ],
+  "stackScheduledDelete": [
+    "GET",
+    "/stacks/{stackId}/scheduled-delete",
+    [],
+    {},
+    null
+  ],
+  "stackScheduledDeleteCreate": [
+    "POST",
+    "/stacks/{stackId}/scheduled-deletes",
+    [
+      "cronSchedule",
+      "shouldDeleteResources",
+      "timestampSchedule",
+      "timezone"
+    ],
+    {
+      "cronSchedule": [],
+      "shouldDeleteResources": [],
+      "timestampSchedule": [],
+      "timezone": []
+    },
+    [
+      "shouldDeleteResources"
+    ]
+  ],
+  "stackScheduledDeleteDelete": [
+    "DELETE",
+    "/stacks/{stackId}/scheduled-deletes/{scheduledDeleteId}",
+    [],
+    {},
+    null
+  ],
+  "stackScheduledDeleteUpdate": [
+    "PUT",
+    "/stacks/{stackId}/scheduled-deletes/{scheduledDeleteId}",
+    [
+      "cronSchedule",
+      "shouldDeleteResources",
+      "timestampSchedule",
+      "timezone"
+    ],
+    {
+      "cronSchedule": [],
+      "shouldDeleteResources": [],
+      "timestampSchedule": [],
+      "timezone": []
+    },
+    [
+      "shouldDeleteResources"
+    ]
+  ],
+  "stackScheduledRun": [
+    "GET",
+    "/stacks/{stackId}/scheduled-run",
+    [],
+    {},
+    null
+  ],
+  "stackScheduledRunCreate": [
+    "POST",
+    "/stacks/{stackId}/scheduled-runs",
+    [
+      "cronSchedule",
+      "name",
+      "runtimeConfig",
+      "timestampSchedule",
+      "timezone"
+    ],
+    {
+      "cronSchedule": [],
+      "name": [],
+      "runtimeConfig": [
+        "afterApply",
+        "afterDestroy",
+        "afterInit",
+        "afterPerform",
+        "afterPlan",
+        "afterRun",
+        "beforeApply",
+        "beforeDestroy",
+        "beforeInit",
+        "beforePerform",
+        "beforePlan",
+        "environment",
+        "gitSparseCheckoutPaths",
+        "projectRoot",
+        "runnerImage",
+        "yaml"
+      ],
+      "timestampSchedule": [],
+      "timezone": []
+    },
+    [
+      "name"
+    ]
+  ],
+  "stackScheduledRunDelete": [
+    "DELETE",
+    "/stacks/{stackId}/scheduled-runs/{scheduledRunId}",
+    [],
+    {},
+    null
+  ],
+  "stackScheduledRunUpdate": [
+    "PUT",
+    "/stacks/{stackId}/scheduled-runs/{scheduledRunId}",
+    [
+      "cronSchedule",
+      "name",
+      "runtimeConfig",
+      "timestampSchedule",
+      "timezone"
+    ],
+    {
+      "cronSchedule": [],
+      "name": [],
+      "runtimeConfig": [
+        "afterApply",
+        "afterDestroy",
+        "afterInit",
+        "afterPerform",
+        "afterPlan",
+        "afterRun",
+        "beforeApply",
+        "beforeDestroy",
+        "beforeInit",
+        "beforePerform",
+        "beforePlan",
+        "environment",
+        "gitSparseCheckoutPaths",
+        "projectRoot",
+        "runnerImage",
+        "yaml"
+      ],
+      "timestampSchedule": [],
+      "timezone": []
+    },
+    [
+      "name"
+    ]
+  ],
+  "stackScheduledTask": [
+    "GET",
+    "/stacks/{stackId}/scheduled-task",
+    [],
+    {},
+    null
+  ],
+  "stackScheduledTaskCreate": [
+    "POST",
+    "/stacks/{stackId}/scheduled-tasks",
+    [
+      "command",
+      "cronSchedule",
+      "timestampSchedule",
+      "timezone"
+    ],
+    {
+      "command": [],
+      "cronSchedule": [],
+      "timestampSchedule": [],
+      "timezone": []
+    },
+    [
+      "command"
+    ]
+  ],
+  "stackScheduledTaskDelete": [
+    "DELETE",
+    "/stacks/{stackId}/scheduled-tasks/{scheduledTaskId}",
+    [],
+    {},
+    null
+  ],
+  "stackScheduledTaskUpdate": [
+    "PUT",
+    "/stacks/{stackId}/scheduled-tasks/{scheduledTaskId}",
+    [
+      "command",
+      "cronSchedule",
+      "timestampSchedule",
+      "timezone"
+    ],
+    {
+      "command": [],
+      "cronSchedule": [],
+      "timestampSchedule": [],
+      "timezone": []
+    },
+    [
+      "command"
+    ]
+  ],
+  "stackUpdate": [
+    "PUT",
+    "/stacks/{stackId}",
+    [
+      "additionalProjectGlobs",
+      "administrative",
+      "afterApply",
+      "afterDestroy",
+      "afterInit",
+      "afterPerform",
+      "afterPlan",
+      "afterRun",
+      "autodeploy",
+      "autoretry",
+      "beforeApply",
+      "beforeDestroy",
+      "beforeInit",
+      "beforePerform",
+      "beforePlan",
+      "branch",
+      "description",
+      "enableSensitiveOutputUpload",
+      "enableWellKnownSecretMasking",
+      "gitSparseCheckoutPaths",
+      "githubActionDeploy",
+      "isDisabled",
+      "labels",
+      "localPreviewEnabled",
+      "name",
+      "namespace",
+      "oidcAudiences",
+      "projectRoot",
+      "protectFromDeletion",
+      "provider",
+      "repository",
+      "repositoryURL",
+      "runnerImage",
+      "skipVendorBinaryDownload",
+      "space",
+      "terraformVersion",
+      "vcsIntegrationId",
+      "vendorConfig",
+      "workerPool"
+    ],
+    {
+      "additionalProjectGlobs": [],
+      "administrative": [],
+      "afterApply": [],
+      "afterDestroy": [],
+      "afterInit": [],
+      "afterPerform": [],
+      "afterPlan": [],
+      "afterRun": [],
+      "autodeploy": [],
+      "autoretry": [],
+      "beforeApply": [],
+      "beforeDestroy": [],
+      "beforeInit": [],
+      "beforePerform": [],
+      "beforePlan": [],
+      "branch": [],
+      "description": [],
+      "enableSensitiveOutputUpload": [],
+      "enableWellKnownSecretMasking": [],
+      "gitSparseCheckoutPaths": [],
+      "githubActionDeploy": [],
+      "isDisabled": [],
+      "labels": [],
+      "localPreviewEnabled": [],
+      "name": [],
+      "namespace": [],
+      "oidcAudiences": [],
+      "projectRoot": [],
+      "protectFromDeletion": [],
+      "provider": [],
+      "repository": [],
+      "repositoryURL": [],
+      "runnerImage": [],
+      "skipVendorBinaryDownload": [],
+      "space": [],
+      "terraformVersion": [],
+      "vcsIntegrationId": [],
+      "vendorConfig": [
+        "ansible",
+        "cloudFormation",
+        "kubernetes",
+        "opentofu",
+        "pulumi",
+        "terraform",
+        "terragrunt"
+      ],
+      "workerPool": []
+    },
+    [
+      "branch",
+      "name",
+      "repository"
+    ]
+  ],
+  "stacks": [
+    "GET",
+    "/stacks",
+    [],
+    {},
+    null
+  ],
+  "taskCreate": [
+    "POST",
+    "/stacks/{stackId}/tasks",
+    [
+      "command",
+      "skipInitialization"
+    ],
+    {
+      "command": [],
+      "skipInitialization": []
+    },
+    [
+      "command"
+    ]
+  ],
+  "template": [
+    "GET",
+    "/templates/{templateId}",
+    [],
+    {},
+    null
+  ],
+  "templateCreate": [
+    "POST",
+    "/templates",
+    [
+      "description",
+      "initialVersion",
+      "labels",
+      "name",
+      "space"
+    ],
+    {
+      "description": [],
+      "initialVersion": [
+        "description",
+        "number",
+        "rawTemplate"
+      ],
+      "labels": [],
+      "name": [],
+      "space": []
+    },
+    [
+      "labels",
+      "name",
+      "space"
+    ]
+  ],
+  "templateDelete": [
+    "DELETE",
+    "/templates/{templateId}",
+    [],
+    {},
+    null
+  ],
+  "templateDeployment": [
+    "GET",
+    "/templates/{templateId}/deployments/{deploymentId}",
+    [],
+    {},
+    null
+  ],
+  "templateDeploymentCreate": [
+    "POST",
+    "/templates/{templateId}/deployments",
+    [
+      "deploymentType",
+      "description",
+      "inputs",
+      "name",
+      "space"
+    ],
+    {
+      "deploymentType": [],
+      "description": [],
+      "inputs": [],
+      "name": [],
+      "space": []
+    },
+    [
+      "inputs",
+      "name",
+      "space"
+    ]
+  ],
+  "templateDeploymentDelete": [
+    "DELETE",
+    "/templates/{templateId}/deployments/{deploymentId}",
+    [],
+    {},
+    null
+  ],
+  "templateDeploymentUpdate": [
+    "PUT",
+    "/templates/{templateId}/deployments/{deploymentId}",
+    [
+      "description",
+      "inputs",
+      "name",
+      "versionId"
+    ],
+    {
+      "description": [],
+      "inputs": [],
+      "name": [],
+      "versionId": []
+    },
+    null
+  ],
+  "templateUpdate": [
+    "PUT",
+    "/templates/{templateId}",
+    [
+      "description",
+      "labels",
+      "name",
+      "space"
+    ],
+    {
+      "description": [],
+      "labels": [],
+      "name": [],
+      "space": []
+    },
+    [
+      "labels",
+      "name",
+      "space"
+    ]
+  ],
+  "templateVersionCreate": [
+    "POST",
+    "/template-versions",
+    [
+      "instructions",
+      "labels",
+      "state",
+      "template",
+      "templateID",
+      "versionNumber"
+    ],
+    {
+      "instructions": [],
+      "labels": [],
+      "state": [],
+      "template": [],
+      "templateID": [],
+      "versionNumber": []
+    },
+    [
+      "labels",
+      "state",
+      "templateID",
+      "versionNumber"
+    ]
+  ],
+  "templateVersionDelete": [
+    "DELETE",
+    "/template-versions/{templateVersionId}",
+    [],
+    {},
+    null
+  ],
+  "templateVersionUpdate": [
+    "PUT",
+    "/template-versions/{templateVersionId}",
+    [
+      "instructions",
+      "labels",
+      "state",
+      "template",
+      "versionNumber"
+    ],
+    {
+      "instructions": [],
+      "labels": [],
+      "state": [],
+      "template": [],
+      "versionNumber": []
+    },
+    [
+      "labels",
+      "state",
+      "versionNumber"
+    ]
+  ],
+  "terraformProvider": [
+    "GET",
+    "/terraform-providers/{terraformProviderId}",
+    [],
+    {},
+    null
+  ],
+  "terraformProviderCreate": [
+    "POST",
+    "/terraform-providers",
+    [
+      "description",
+      "labels",
+      "space",
+      "type"
+    ],
+    {
+      "description": [],
+      "labels": [],
+      "space": [],
+      "type": []
+    },
+    [
+      "space",
+      "type"
+    ]
+  ],
+  "terraformProviderDelete": [
+    "DELETE",
+    "/terraform-providers/{terraformProviderId}",
+    [],
+    {},
+    null
+  ],
+  "terraformProviderUpdate": [
+    "PUT",
+    "/terraform-providers/{terraformProviderId}",
+    [
+      "description",
+      "labels",
+      "space"
+    ],
+    {
+      "description": [],
+      "labels": [],
+      "space": []
+    },
+    [
+      "space"
+    ]
+  ],
+  "terraformVersions": [
+    "GET",
+    "/terraform-versions",
+    [],
+    {},
+    null
+  ],
+  "userRoleBinding": [
+    "GET",
+    "/user-role-bindings/{userRoleBindingId}",
+    [],
+    {},
+    null
+  ],
+  "userRoleBindingCreate": [
+    "POST",
+    "/user-role-bindings",
+    [
+      "roleID",
+      "spaceID",
+      "userID"
+    ],
+    {
+      "roleID": [],
+      "spaceID": [],
+      "userID": []
+    },
+    [
+      "roleID",
+      "spaceID",
+      "userID"
+    ]
+  ],
+  "userRoleBindingDelete": [
+    "DELETE",
+    "/user-role-bindings/{userRoleBindingId}",
+    [],
+    {},
+    null
+  ],
+  "vcsAgentPool": [
+    "GET",
+    "/vcs-agent-pools/{vcsAgentPoolId}",
+    [],
+    {},
+    null
+  ],
+  "vcsAgentPoolCreate": [
+    "POST",
+    "/vcs-agent-pools",
+    [
+      "description",
+      "name"
+    ],
+    {
+      "description": [],
+      "name": []
+    },
+    [
+      "name"
+    ]
+  ],
+  "vcsAgentPoolDelete": [
+    "DELETE",
+    "/vcs-agent-pools/{vcsAgentPoolId}",
+    [],
+    {},
+    null
+  ],
+  "vcsAgentPoolUpdate": [
+    "PUT",
+    "/vcs-agent-pools/{vcsAgentPoolId}",
+    [
+      "description",
+      "name"
+    ],
+    {
+      "description": [],
+      "name": []
+    },
+    [
+      "name"
+    ]
+  ],
+  "vcsAgentPools": [
+    "GET",
+    "/vcs-agent-pools",
+    [],
+    {},
+    null
+  ],
+  "versionCreate": [
+    "POST",
+    "/modules/{moduleId}/versions",
+    [
+      "commitSha",
+      "version"
+    ],
+    {
+      "commitSha": [],
+      "version": []
+    },
+    null
+  ],
+  "webhooksIntegrationCreate": [
+    "POST",
+    "/stacks/{stackId}/webhooks-integrations",
+    [
+      "enabled",
+      "endpoint",
+      "retryOnFailure",
+      "secret"
+    ],
+    {
+      "enabled": [],
+      "endpoint": [],
+      "retryOnFailure": [],
+      "secret": []
+    },
+    [
+      "enabled",
+      "endpoint"
+    ]
+  ],
+  "webhooksIntegrationDelete": [
+    "DELETE",
+    "/stacks/{stackId}/webhooks-integrations/{webhooksIntegrationId}",
+    [],
+    {},
+    null
+  ],
+  "webhooksIntegrationUpdate": [
+    "PUT",
+    "/stacks/{stackId}/webhooks-integrations/{webhooksIntegrationId}",
+    [
+      "enabled",
+      "endpoint",
+      "retryOnFailure",
+      "secret"
+    ],
+    {
+      "enabled": [],
+      "endpoint": [],
+      "retryOnFailure": [],
+      "secret": []
+    },
+    [
+      "enabled",
+      "endpoint"
+    ]
+  ],
+  "workerPool": [
+    "GET",
+    "/worker-pools/{workerPoolId}",
+    [],
+    {},
+    null
+  ],
+  "workerPoolCreate": [
+    "POST",
+    "/worker-pools",
+    [
+      "management",
+      "identity",
+      "certificateSigningRequest",
+      "description",
+      "driftDetectionRunLimit",
+      "labels",
+      "name",
+      "preparingTimeoutSeconds",
+      "space"
+    ],
+    {
+      "management": [
+        "clusterID",
+        "namespace",
+        "resourceUID"
+      ],
+      "identity": [
+        "provider",
+        "issuer",
+        "subject"
+      ],
+      "certificateSigningRequest": [],
+      "description": [],
+      "driftDetectionRunLimit": [],
+      "labels": [],
+      "name": [],
+      "preparingTimeoutSeconds": [],
+      "space": []
+    },
+    [
+      "certificateSigningRequest",
+      "name"
+    ]
+  ],
+  "workerPoolCycle": [
+    "POST",
+    "/worker-pools/{workerPoolId}/cycle",
+    [],
+    {},
+    null
+  ],
+  "workerPoolDelete": [
+    "DELETE",
+    "/worker-pools/{workerPoolId}",
+    [],
+    {},
+    null
+  ],
+  "workerPoolUpdate": [
+    "PUT",
+    "/worker-pools/{workerPoolId}",
+    [
+      "management",
+      "identity",
+      "description",
+      "driftDetectionRunLimit",
+      "labels",
+      "name",
+      "preparingTimeoutSeconds",
+      "space"
+    ],
+    {
+      "management": [
+        "clusterID",
+        "namespace",
+        "resourceUID"
+      ],
+      "identity": [
+        "provider",
+        "issuer",
+        "subject"
+      ],
+      "description": [],
+      "driftDetectionRunLimit": [],
+      "labels": [],
+      "name": [],
+      "preparingTimeoutSeconds": [],
+      "space": []
+    },
+    [
+      "name"
+    ]
+  ],
+  "workerPools": [
+    "GET",
+    "/worker-pools",
+    [],
+    {},
+    null
+  ]
+}

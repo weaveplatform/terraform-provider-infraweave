@@ -1,0 +1,32 @@
+---
+page_title: "{{.Name}} {{.Type}} - {{.ProviderName}}"
+subcategory: "Registry"
+description: |-
+  Discover infraweave_version identities within one parent scope using Terraform query.
+---
+
+# {{.Name}} ({{.Type}})
+
+Discover infraweave_version identities within one parent scope using Terraform query.
+
+## Infraweave REST API
+
+- `/api/v1/modules/{parent}/versions`
+
+Run `terraform query` with Terraform 1.14 or later. For a full read, replace the sample ID with an identity from the discovery query.
+
+## Example Usage
+
+### Discover by module id
+
+{{ tffile "examples/list-resources/infraweave_version/list_by_module_id.tfquery.hcl" }}
+
+### Match an exact display name
+
+{{ tffile "examples/list-resources/infraweave_version/list_by_name.tfquery.hcl" }}
+
+### Read the full resource by exact identity
+
+{{ tffile "examples/list-resources/infraweave_version/list_by_id.tfquery.hcl" }}
+
+{{ .SchemaMarkdown | trimspace }}

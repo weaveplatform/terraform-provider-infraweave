@@ -1,0 +1,758 @@
+{
+  "accountUpdateDefaultWorkerPoolRunnerImages": [
+    "served",
+    846
+  ],
+  "accountUpdateSecurityEmail": [
+    "served",
+    901
+  ],
+  "actionCatalogue": [
+    "served",
+    1012
+  ],
+  "aiIntegration": [
+    "reference",
+    24586
+  ],
+  "aiIntegrationCreate": [
+    "reference",
+    24522
+  ],
+  "aiIntegrationDelete": [
+    "reference",
+    24556
+  ],
+  "aiIntegrationUpdate": [
+    "reference",
+    24618
+  ],
+  "aiIntegrations": [
+    "reference",
+    24499
+  ],
+  "apiKey": [
+    "served",
+    1885
+  ],
+  "apiKeyCreate": [
+    "served",
+    1585
+  ],
+  "apiKeyDelete": [
+    "served",
+    1835
+  ],
+  "apiKeyUpdate": [
+    "served",
+    1997
+  ],
+  "auditTrailDeleteWebhook": [
+    "reference",
+    25887
+  ],
+  "auditTrailSetWebhook": [
+    "reference",
+    25932
+  ],
+  "auditTrailWebhook": [
+    "reference",
+    25966
+  ],
+  "awsIntegration": [
+    "served",
+    3763
+  ],
+  "awsIntegrationAttach": [
+    "served",
+    19729
+  ],
+  "awsIntegrationAttachmentUpdate": [
+    "served",
+    3456
+  ],
+  "awsIntegrationCreate": [
+    "served",
+    3613
+  ],
+  "awsIntegrationDelete": [
+    "served",
+    3711
+  ],
+  "awsIntegrationDetach": [
+    "served",
+    3408
+  ],
+  "awsIntegrationExternalIdForStack": [
+    "served",
+    4000
+  ],
+  "awsIntegrationUpdate": [
+    "served",
+    3876
+  ],
+  "awsIntegrations": [
+    "served",
+    3563
+  ],
+  "azureDevOpsRepoIntegration": [
+    "served",
+    4172
+  ],
+  "azureDevOpsRepoIntegrationCreate": [
+    "served",
+    4065
+  ],
+  "azureDevOpsRepoIntegrationDelete": [
+    "served",
+    4121
+  ],
+  "azureDevOpsRepoIntegrationUpdate": [
+    "served",
+    4285
+  ],
+  "azureIntegration": [
+    "served",
+    4842
+  ],
+  "azureIntegrationAttach": [
+    "served",
+    19910
+  ],
+  "azureIntegrationAttachmentUpdate": [
+    "served",
+    4541
+  ],
+  "azureIntegrationConsentClear": [
+    "served",
+    5076
+  ],
+  "azureIntegrationConsentConfirm": [
+    "served",
+    5130
+  ],
+  "azureIntegrationCreate": [
+    "served",
+    4691
+  ],
+  "azureIntegrationDelete": [
+    "served",
+    4790
+  ],
+  "azureIntegrationDetach": [
+    "served",
+    4493
+  ],
+  "azureIntegrationUpdate": [
+    "served",
+    4956
+  ],
+  "azureIntegrations": [
+    "served",
+    4646
+  ],
+  "bitbucketCloudIntegration": [
+    "served",
+    5644
+  ],
+  "bitbucketDatacenterIntegration": [
+    "served",
+    6076
+  ],
+  "bitbucketDatacenterIntegrationCreate": [
+    "served",
+    5968
+  ],
+  "bitbucketDatacenterIntegrationDelete": [
+    "served",
+    6025
+  ],
+  "bitbucketDatacenterIntegrationUpdate": [
+    "served",
+    6189
+  ],
+  "blueprint": [
+    "reference",
+    28490
+  ],
+  "blueprintCreate": [
+    "reference",
+    28420
+  ],
+  "blueprintDelete": [
+    "reference",
+    28460
+  ],
+  "blueprintUpdate": [
+    "reference",
+    28520
+  ],
+  "context": [
+    "served",
+    6776
+  ],
+  "contextAttach": [
+    "served",
+    20244
+  ],
+  "contextCreateV2": [
+    "served",
+    6566
+  ],
+  "contextDelete": [
+    "served",
+    6720
+  ],
+  "contextDetach": [
+    "served",
+    6473
+  ],
+  "contextUpdateV2": [
+    "served",
+    6889
+  ],
+  "contexts": [
+    "served",
+    6521
+  ],
+  "defaultPrivateWorkerPoolRunnerImage": [
+    "served",
+    7275
+  ],
+  "githubEnterpriseIntegration": [
+    "served",
+    7963
+  ],
+  "gitlabIntegration": [
+    "served",
+    8401
+  ],
+  "gitlabIntegrationCreate": [
+    "served",
+    8292
+  ],
+  "gitlabIntegrationDelete": [
+    "served",
+    8348
+  ],
+  "gitlabIntegrationUpdate": [
+    "served",
+    8514
+  ],
+  "gitlabWebhooksEndpoint": [
+    "served",
+    8685
+  ],
+  "id": [
+    "served",
+    8771
+  ],
+  "managedUser": [
+    "served",
+    9603
+  ],
+  "managedUserDelete": [
+    "served",
+    9551
+  ],
+  "managedUserGroup": [
+    "served",
+    9107
+  ],
+  "managedUserGroupCreateV2": [
+    "served",
+    8995
+  ],
+  "managedUserGroupDelete": [
+    "served",
+    9055
+  ],
+  "managedUserGroupUpdateV2": [
+    "served",
+    9221
+  ],
+  "managedUserInviteV2": [
+    "served",
+    9491
+  ],
+  "managedUserUpdate": [
+    "served",
+    9717
+  ],
+  "module": [
+    "served",
+    10374
+  ],
+  "moduleCreate": [
+    "served",
+    10160
+  ],
+  "moduleDelete": [
+    "served",
+    10323
+  ],
+  "moduleUpdateV2": [
+    "served",
+    10487
+  ],
+  "modules": [
+    "served",
+    10116
+  ],
+  "namedWebhooksIntegration": [
+    "reference",
+    34583
+  ],
+  "namedWebhooksIntegrationCreate": [
+    "reference",
+    34517
+  ],
+  "namedWebhooksIntegrationDelete": [
+    "reference",
+    34554
+  ],
+  "namedWebhooksIntegrationDeleteHeaders": [
+    "reference",
+    34659
+  ],
+  "namedWebhooksIntegrationSetHeaders": [
+    "reference",
+    34773
+  ],
+  "namedWebhooksIntegrationUpdate": [
+    "reference",
+    34613
+  ],
+  "outgoingIPAddresses": [
+    "served",
+    13763
+  ],
+  "plugin": [
+    "reference",
+    36064
+  ],
+  "pluginDelete": [
+    "reference",
+    36034
+  ],
+  "pluginInstall": [
+    "reference",
+    35999
+  ],
+  "pluginTemplate": [
+    "reference",
+    35945
+  ],
+  "pluginTemplateCreate": [
+    "reference",
+    35882
+  ],
+  "pluginTemplateDelete": [
+    "reference",
+    35915
+  ],
+  "policies": [
+    "served",
+    14041
+  ],
+  "policy": [
+    "served",
+    14406
+  ],
+  "policyAttach": [
+    "served",
+    21268
+  ],
+  "policyCreatev2": [
+    "served",
+    14085
+  ],
+  "policyDelete": [
+    "served",
+    14350
+  ],
+  "policyDetach": [
+    "served",
+    14800
+  ],
+  "policyUpdatev2": [
+    "served",
+    14518
+  ],
+  "repo": [
+    "reference",
+    37049
+  ],
+  "repoCommitCreate": [
+    "reference",
+    36905
+  ],
+  "repoCreate": [
+    "reference",
+    36984
+  ],
+  "repoDelete": [
+    "reference",
+    37019
+  ],
+  "repoFileHistory": [
+    "reference",
+    37242
+  ],
+  "repoUpdate": [
+    "reference",
+    37079
+  ],
+  "repos": [
+    "reference",
+    36945
+  ],
+  "role": [
+    "served",
+    15384
+  ],
+  "roleCreate": [
+    "served",
+    15276
+  ],
+  "roleDelete": [
+    "served",
+    15334
+  ],
+  "roleUpdate": [
+    "served",
+    15497
+  ],
+  "run": [
+    "served",
+    15840
+  ],
+  "runTrigger": [
+    "served",
+    21777
+  ],
+  "savedFilter": [
+    "reference",
+    38570
+  ],
+  "savedFilterCreate": [
+    "reference",
+    38506
+  ],
+  "savedFilterDelete": [
+    "reference",
+    38540
+  ],
+  "savedFilterUpdate": [
+    "reference",
+    38600
+  ],
+  "savedFilters": [
+    "reference",
+    38477
+  ],
+  "securityEmail": [
+    "served",
+    16821
+  ],
+  "space": [
+    "served",
+    17653
+  ],
+  "spaces": [
+    "served",
+    17392
+  ],
+  "stack": [
+    "served",
+    19272
+  ],
+  "stackConfigAdd": [
+    "served",
+    20032
+  ],
+  "stackConfigDelete": [
+    "served",
+    20117
+  ],
+  "stackConfigElement": [
+    "served",
+    19978
+  ],
+  "stackConfigSet": [
+    "served",
+    20171
+  ],
+  "stackCreate": [
+    "served",
+    18925
+  ],
+  "stackDelete": [
+    "served",
+    19211
+  ],
+  "stackDependenciesAddReference": [
+    "served",
+    18193
+  ],
+  "stackDependenciesDeleteReference": [
+    "served",
+    18433
+  ],
+  "stackDependenciesUpdateReference": [
+    "served",
+    18480
+  ],
+  "stackDependency": [
+    "served",
+    20310
+  ],
+  "stackDependencyCreate": [
+    "served",
+    17897
+  ],
+  "stackDependencyDelete": [
+    "served",
+    18014
+  ],
+  "stackDependencyUpdate": [
+    "served",
+    18128
+  ],
+  "stackDisable": [
+    "served",
+    20432
+  ],
+  "stackEnable": [
+    "served",
+    20739
+  ],
+  "stackIntegrationAwsCreate": [
+    "served",
+    19845
+  ],
+  "stackIntegrationAwsDelete": [
+    "served",
+    19796
+  ],
+  "stackIntegrationDriftDetectionCreate": [
+    "served",
+    20601
+  ],
+  "stackIntegrationDriftDetectionDelete": [
+    "served",
+    20487
+  ],
+  "stackIntegrationDriftDetectionUpdate": [
+    "served",
+    20671
+  ],
+  "stackIntegrationGcpCreate": [
+    "served",
+    20895
+  ],
+  "stackIntegrationGcpDelete": [
+    "served",
+    20847
+  ],
+  "stackPolicyAttachment": [
+    "served",
+    21325
+  ],
+  "stackScheduledDelete": [
+    "served",
+    22818
+  ],
+  "stackScheduledDeleteCreate": [
+    "served",
+    22871
+  ],
+  "stackScheduledDeleteDelete": [
+    "served",
+    22939
+  ],
+  "stackScheduledDeleteUpdate": [
+    "served",
+    23063
+  ],
+  "stackScheduledRun": [
+    "served",
+    23135
+  ],
+  "stackScheduledRunCreate": [
+    "served",
+    23188
+  ],
+  "stackScheduledRunDelete": [
+    "served",
+    23257
+  ],
+  "stackScheduledRunUpdate": [
+    "served",
+    23381
+  ],
+  "stackScheduledTask": [
+    "served",
+    23454
+  ],
+  "stackScheduledTaskCreate": [
+    "served",
+    23507
+  ],
+  "stackScheduledTaskDelete": [
+    "served",
+    23571
+  ],
+  "stackScheduledTaskUpdate": [
+    "served",
+    23695
+  ],
+  "stackUpdate": [
+    "served",
+    19387
+  ],
+  "stacks": [
+    "served",
+    18880
+  ],
+  "taskCreate": [
+    "served",
+    24442
+  ],
+  "template": [
+    "reference",
+    45000
+  ],
+  "templateCreate": [
+    "reference",
+    44936
+  ],
+  "templateDelete": [
+    "reference",
+    44970
+  ],
+  "templateDeployment": [
+    "reference",
+    45203
+  ],
+  "templateDeploymentCreate": [
+    "reference",
+    45113
+  ],
+  "templateDeploymentDelete": [
+    "reference",
+    45162
+  ],
+  "templateDeploymentUpdate": [
+    "reference",
+    45239
+  ],
+  "templateUpdate": [
+    "reference",
+    45029
+  ],
+  "templateVersionCreate": [
+    "reference",
+    44788
+  ],
+  "templateVersionDelete": [
+    "reference",
+    44824
+  ],
+  "templateVersionUpdate": [
+    "reference",
+    44853
+  ],
+  "terraformProvider": [
+    "reference",
+    45989
+  ],
+  "terraformProviderCreate": [
+    "reference",
+    45927
+  ],
+  "terraformProviderDelete": [
+    "reference",
+    45959
+  ],
+  "terraformProviderUpdate": [
+    "reference",
+    46019
+  ],
+  "terraformVersions": [
+    "served",
+    24969
+  ],
+  "userRoleBinding": [
+    "served",
+    25909
+  ],
+  "userRoleBindingCreate": [
+    "served",
+    25803
+  ],
+  "userRoleBindingDelete": [
+    "served",
+    25859
+  ],
+  "vcsAgentPool": [
+    "reference",
+    47549
+  ],
+  "vcsAgentPoolCreate": [
+    "reference",
+    47488
+  ],
+  "vcsAgentPoolDelete": [
+    "reference",
+    47519
+  ],
+  "vcsAgentPoolUpdate": [
+    "reference",
+    47579
+  ],
+  "vcsAgentPools": [
+    "reference",
+    47465
+  ],
+  "versionCreate": [
+    "served",
+    11602
+  ],
+  "webhooksIntegrationCreate": [
+    "served",
+    24617
+  ],
+  "webhooksIntegrationDelete": [
+    "served",
+    24685
+  ],
+  "webhooksIntegrationUpdate": [
+    "served",
+    24809
+  ],
+  "workerPool": [
+    "served",
+    27346
+  ],
+  "workerPoolCreate": [
+    "served",
+    26907
+  ],
+  "workerPoolCycle": [
+    "served",
+    27524
+  ],
+  "workerPoolDelete": [
+    "served",
+    27295
+  ],
+  "workerPoolUpdate": [
+    "served",
+    27458
+  ],
+  "workerPools": [
+    "served",
+    26863
+  ]
+}

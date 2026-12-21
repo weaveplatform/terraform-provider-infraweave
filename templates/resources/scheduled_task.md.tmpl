@@ -1,0 +1,53 @@
+---
+page_title: "{{.Name}} {{.Type}} - {{.ProviderName}}"
+subcategory: "Schedules"
+description: |-
+{{ .Description | plainmarkdown | trimspace | prefixlines "  " }}
+---
+
+# {{.Name}} ({{.Type}})
+
+{{ .Description | trimspace }}
+
+## Infraweave Documentation
+
+- [Create `POST /api/v1/stacks/{stackId}/scheduled-tasks`](https://github.com/weaveplatform/infraweave/blob/4afb6844b4c9/api/api.openapi.yaml#L23507)
+- [Read `GET /api/v1/stacks/{stackId}/scheduled-task?id={id}`](https://github.com/weaveplatform/infraweave/blob/4afb6844b4c9/api/api.openapi.yaml#L23454)
+- [Update `PUT /api/v1/stacks/{stackId}/scheduled-tasks/{scheduledTaskId}`](https://github.com/weaveplatform/infraweave/blob/4afb6844b4c9/api/api.openapi.yaml#L23695)
+- [Delete `DELETE /api/v1/stacks/{stackId}/scheduled-tasks/{scheduledTaskId}`](https://github.com/weaveplatform/infraweave/blob/4afb6844b4c9/api/api.openapi.yaml#L23571)
+
+## Infraweave API Permissions
+
+The provider declares the following actions for this {{.Type | lower}}. The actions needed depend on the operation and target.
+
+**Required:**
+- `SPACE_READ`
+- `STACK_SCHEDULED_TASK_CREATE`
+- `STACK_SCHEDULED_TASK_DELETE`
+- `STACK_SCHEDULED_TASK_UPDATE`
+
+## Version History
+
+| Version | Status | Notes |
+|---------|--------|-------|
+| Unreleased | Experimental | Initial port from the Spacelift v1.62.0 schema |
+
+## Example Usage
+
+Each example is a separate configuration. Replace the sample identifiers with values from your account.
+
+### Recurring weekday schedule
+
+{{ tffile "examples/resources/infraweave_scheduled_task/resource.tf" }}
+
+### One-time schedule in UTC
+
+{{ tffile "examples/resources/infraweave_scheduled_task/resource_once.tf" }}
+
+{{ .SchemaMarkdown | trimspace }}
+
+## Import
+
+Import is supported using the following syntax:
+
+{{ codefile "shell" "examples/resources/infraweave_scheduled_task/import.sh" }}

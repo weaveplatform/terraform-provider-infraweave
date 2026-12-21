@@ -1,0 +1,28 @@
+---
+page_title: "{{.Name}} {{.Type}} - {{.ProviderName}}"
+subcategory: "Schedules"
+description: |-
+  Discover infraweave_scheduled_delete_stack identities within one parent scope using Terraform query.
+---
+
+# {{.Name}} ({{.Type}})
+
+Discover infraweave_scheduled_delete_stack identities within one parent scope using Terraform query.
+
+## Infraweave REST API
+
+- `/api/v1/stacks/{parent}`
+
+Run `terraform query` with Terraform 1.14 or later. For a full read, replace the sample ID with an identity from the discovery query.
+
+## Example Usage
+
+### Discover by stack id
+
+{{ tffile "examples/list-resources/infraweave_scheduled_delete_stack/list_by_stack_id.tfquery.hcl" }}
+
+### Read the full resource by exact identity
+
+{{ tffile "examples/list-resources/infraweave_scheduled_delete_stack/list_by_id.tfquery.hcl" }}
+
+{{ .SchemaMarkdown | trimspace }}

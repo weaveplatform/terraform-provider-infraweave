@@ -1,0 +1,76 @@
+---
+page_title: "{{.Name}} {{.Type}} - {{.ProviderName}}"
+subcategory: "Registry"
+description: |-
+{{ .Description | plainmarkdown | trimspace | prefixlines "  " }}
+---
+
+# {{.Name}} ({{.Type}})
+
+{{ .Description | trimspace }}
+
+## Infraweave Documentation
+
+- [Create `POST /api/v1/modules`](https://github.com/weaveplatform/infraweave/blob/4afb6844b4c9/api/api.openapi.yaml#L10160)
+- [Read `GET /api/v1/modules/{moduleId}`](https://github.com/weaveplatform/infraweave/blob/4afb6844b4c9/api/api.openapi.yaml#L10374)
+- [Update `PUT /api/v1/modules/{moduleId}`](https://github.com/weaveplatform/infraweave/blob/4afb6844b4c9/api/api.openapi.yaml#L10487)
+- [Delete `DELETE /api/v1/modules/{moduleId}`](https://github.com/weaveplatform/infraweave/blob/4afb6844b4c9/api/api.openapi.yaml#L10323)
+
+## Infraweave API Permissions
+
+The provider declares the following actions for this {{.Type | lower}}. The actions needed depend on the operation and target.
+
+**Required:**
+- `MODULE_CREATE`
+- `SPACE_ADMIN`
+- `SPACE_READ`
+
+## Version History
+
+| Version | Status | Notes |
+|---------|--------|-------|
+| Unreleased | Experimental | Initial port from the Spacelift v1.62.0 schema |
+
+## Example Usage
+
+Each example is a separate configuration. Replace the sample identifiers with values from your account.
+
+### GitHub Enterprise
+
+{{ tffile "examples/resources/infraweave_module/resource.tf" }}
+
+### Azure DevOps
+
+{{ tffile "examples/resources/infraweave_module/resource_azure_devops.tf" }}
+
+### Bitbucket Cloud
+
+{{ tffile "examples/resources/infraweave_module/resource_bitbucket_cloud.tf" }}
+
+### Bitbucket Data Center
+
+{{ tffile "examples/resources/infraweave_module/resource_bitbucket_datacenter.tf" }}
+
+### GitLab
+
+{{ tffile "examples/resources/infraweave_module/resource_gitlab.tf" }}
+
+### Git repository by URL
+
+{{ tffile "examples/resources/infraweave_module/resource_raw_git.tf" }}
+
+### Built-in repository
+
+{{ tffile "examples/resources/infraweave_module/resource_spacelift_repo.tf" }}
+
+### Source from an origin
+
+{{ tffile "examples/resources/infraweave_module/resource_origin.tf" }}
+
+{{ .SchemaMarkdown | trimspace }}
+
+## Import
+
+Import is supported using the following syntax:
+
+{{ codefile "shell" "examples/resources/infraweave_module/import.sh" }}

@@ -1,0 +1,26 @@
+---
+page_title: "{{.Name}} {{.Type}} - {{.ProviderName}}"
+subcategory: "VCS"
+description: |-
+{{ .Description | plainmarkdown | trimspace | prefixlines "  " }}
+---
+
+# {{.Name}} ({{.Type}})
+
+{{ .Description | trimspace }}
+
+## Infraweave Documentation
+
+- [Read repos](https://github.com/weaveplatform/infraweave/blob/4afb6844b4c9/api/reference/spacelift/spacelift.openapi.yaml#L36945)
+
+## Example Usage
+
+### Read repos
+
+{{ tffile "examples/data-sources/infraweave_repos/data-source.tf" }}
+
+### Without optional filters
+
+{{ tffile "examples/data-sources/infraweave_repos/data-source_all.tf" }}
+
+{{ .SchemaMarkdown | trimspace }}

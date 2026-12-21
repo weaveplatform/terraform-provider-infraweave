@@ -1,0 +1,28 @@
+---
+page_title: "{{.Name}} {{.Type}} - {{.ProviderName}}"
+subcategory: "Registry"
+description: |-
+  Discover infraweave_terraform_provider identities using Terraform query.
+---
+
+# {{.Name}} ({{.Type}})
+
+Discover infraweave_terraform_provider identities using Terraform query.
+
+## Infraweave REST API
+
+- `/api/v1/terraform-providers`
+
+Run `terraform query` with Terraform 1.14 or later. For a full read, replace the sample ID with an identity from the discovery query.
+
+## Example Usage
+
+### Discover available identities
+
+{{ tffile "examples/list-resources/infraweave_terraform_provider/list_all.tfquery.hcl" }}
+
+### Read the full resource by exact identity
+
+{{ tffile "examples/list-resources/infraweave_terraform_provider/list_by_id.tfquery.hcl" }}
+
+{{ .SchemaMarkdown | trimspace }}
