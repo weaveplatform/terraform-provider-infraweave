@@ -1,0 +1,28 @@
+---
+page_title: "{{.Name}} {{.Type}} - {{.ProviderName}}"
+subcategory: "Stacks"
+description: |-
+  Discover infraweave_default_runner_image identities using Terraform query.
+---
+
+# {{.Name}} ({{.Type}})
+
+Discover infraweave_default_runner_image identities using Terraform query.
+
+## Infraweave REST API
+
+- `/api/v1/default-private-worker-pool-runner-image`
+
+Run `terraform query` with Terraform 1.14 or later. For a full read, replace the sample ID with an identity from the discovery query.
+
+## Example Usage
+
+### Discover available identities
+
+{{ tffile "examples/list-resources/infraweave_default_runner_image/list_all.tfquery.hcl" }}
+
+### Read the full resource by exact identity
+
+{{ tffile "examples/list-resources/infraweave_default_runner_image/list_by_id.tfquery.hcl" }}
+
+{{ .SchemaMarkdown | trimspace }}

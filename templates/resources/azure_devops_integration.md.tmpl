@@ -1,0 +1,45 @@
+---
+page_title: "{{.Name}} {{.Type}} - {{.ProviderName}}"
+subcategory: "VCS"
+description: |-
+{{ .Description | plainmarkdown | trimspace | prefixlines "  " }}
+---
+
+# {{.Name}} ({{.Type}})
+
+{{ .Description | trimspace }}
+
+## Infraweave Documentation
+
+- [Create `POST /api/v1/azure-dev-ops-repo-integrations`](https://github.com/weaveplatform/infraweave/blob/4afb6844b4c9/api/api.openapi.yaml#L4065)
+- [Read `GET /api/v1/azure-dev-ops-repo-integrations/{azureDevOpsRepoIntegrationId}`](https://github.com/weaveplatform/infraweave/blob/4afb6844b4c9/api/api.openapi.yaml#L4172)
+- [Update `PUT /api/v1/azure-dev-ops-repo-integrations/{azureDevOpsRepoIntegrationId}`](https://github.com/weaveplatform/infraweave/blob/4afb6844b4c9/api/api.openapi.yaml#L4285)
+- [Delete `DELETE /api/v1/azure-dev-ops-repo-integrations/{azureDevOpsRepoIntegrationId}`](https://github.com/weaveplatform/infraweave/blob/4afb6844b4c9/api/api.openapi.yaml#L4121)
+
+## Infraweave API Permissions
+
+The provider declares the following actions for this {{.Type | lower}}. The actions needed depend on the operation and target.
+
+**Required:**
+- `SPACE_ADMIN`
+- `SPACE_READ`
+
+## Version History
+
+| Version | Status | Notes |
+|---------|--------|-------|
+| Unreleased | Experimental | Initial port from the Spacelift v1.62.0 schema |
+
+## Example Usage
+
+### Azure devops integration
+
+{{ tffile "examples/resources/infraweave_azure_devops_integration/resource.tf" }}
+
+{{ .SchemaMarkdown | trimspace }}
+
+## Import
+
+Import is supported using the following syntax:
+
+{{ codefile "shell" "examples/resources/infraweave_azure_devops_integration/import.sh" }}

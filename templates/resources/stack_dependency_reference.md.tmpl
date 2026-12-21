@@ -1,0 +1,51 @@
+---
+page_title: "{{.Name}} {{.Type}} - {{.ProviderName}}"
+subcategory: "Schedules"
+description: |-
+{{ .Description | plainmarkdown | trimspace | prefixlines "  " }}
+---
+
+# {{.Name}} ({{.Type}})
+
+{{ .Description | trimspace }}
+
+## Infraweave Documentation
+
+- [Create `POST /api/v1/stack-dependencies/{stackDependencyId}/references`](https://github.com/weaveplatform/infraweave/blob/4afb6844b4c9/api/api.openapi.yaml#L18193)
+- [Read `GET /api/v1/stacks`](https://github.com/weaveplatform/infraweave/blob/4afb6844b4c9/api/api.openapi.yaml#L18880)
+- [Update `PUT /api/v1/stack-dependency-references/{referenceId}`](https://github.com/weaveplatform/infraweave/blob/4afb6844b4c9/api/api.openapi.yaml#L18480)
+- [Delete `DELETE /api/v1/stack-dependency-references/{referenceId}`](https://github.com/weaveplatform/infraweave/blob/4afb6844b4c9/api/api.openapi.yaml#L18433)
+
+## Infraweave API Permissions
+
+The provider declares the following actions for this {{.Type | lower}}. The actions needed depend on the operation and target.
+
+**Required:**
+- `SPACE_ADMIN`
+- `SPACE_READ`
+
+## Version History
+
+| Version | Status | Notes |
+|---------|--------|-------|
+| Unreleased | Experimental | Initial port from the Spacelift v1.62.0 schema |
+
+## Example Usage
+
+Each example is a separate configuration. Replace the sample identifiers with values from your account.
+
+### Stack dependency reference
+
+{{ tffile "examples/resources/infraweave_stack_dependency_reference/resource.tf" }}
+
+### Pass a network output into the payments stack
+
+{{ tffile "examples/resources/infraweave_stack_dependency_reference/resource_connected.tf" }}
+
+{{ .SchemaMarkdown | trimspace }}
+
+## Import
+
+Import is supported using the following syntax:
+
+{{ codefile "shell" "examples/resources/infraweave_stack_dependency_reference/import.sh" }}

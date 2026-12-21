@@ -1,0 +1,34 @@
+---
+page_title: "{{.Name}} {{.Type}} - {{.ProviderName}}"
+subcategory: "Stacks"
+description: |-
+{{ .Description | plainmarkdown | trimspace | prefixlines "  " }}
+---
+
+# {{.Name}} ({{.Type}})
+
+{{ .Description | trimspace }}
+
+## Infraweave Documentation
+
+- [Read tool versions](https://github.com/weaveplatform/infraweave/blob/4afb6844b4c9/api/api.openapi.yaml#L24969)
+
+## Example Usage
+
+### TERRAFORM FOSS
+
+{{ tffile "examples/data-sources/infraweave_tool_versions/data-source_terraform_foss.tf" }}
+
+### OPEN TOFU
+
+{{ tffile "examples/data-sources/infraweave_tool_versions/data-source_open_tofu.tf" }}
+
+### TERRAGRUNT
+
+{{ tffile "examples/data-sources/infraweave_tool_versions/data-source_terragrunt.tf" }}
+
+### KUBECTL
+
+{{ tffile "examples/data-sources/infraweave_tool_versions/data-source_kubectl.tf" }}
+
+{{ .SchemaMarkdown | trimspace }}

@@ -1,0 +1,47 @@
+---
+page_title: "{{.Name}} {{.Type}} - {{.ProviderName}}"
+subcategory: "Schedules"
+description: |-
+{{ .Description | plainmarkdown | trimspace | prefixlines "  " }}
+---
+
+# {{.Name}} ({{.Type}})
+
+{{ .Description | trimspace }}
+
+## Infraweave Documentation
+
+- [Create `POST /api/v1/stacks/{stackId}/scheduled-deletes`](https://github.com/weaveplatform/infraweave/blob/4afb6844b4c9/api/api.openapi.yaml#L22871)
+- [Read `GET /api/v1/stacks/{stackId}/scheduled-delete?id={id}`](https://github.com/weaveplatform/infraweave/blob/4afb6844b4c9/api/api.openapi.yaml#L22818)
+- [Update `PUT /api/v1/stacks/{stackId}/scheduled-deletes/{scheduledDeleteId}`](https://github.com/weaveplatform/infraweave/blob/4afb6844b4c9/api/api.openapi.yaml#L23063)
+- [Delete `DELETE /api/v1/stacks/{stackId}/scheduled-deletes/{scheduledDeleteId}`](https://github.com/weaveplatform/infraweave/blob/4afb6844b4c9/api/api.openapi.yaml#L22939)
+
+## Infraweave API Permissions
+
+The provider declares the following actions for this {{.Type | lower}}. The actions needed depend on the operation and target.
+
+**Required:**
+- `SPACE_READ`
+- `STACK_SCHEDULED_DELETE_CREATE`
+- `STACK_SCHEDULED_DELETE_DELETE`
+- `STACK_SCHEDULED_DELETE_UPDATE`
+
+## Version History
+
+| Version | Status | Notes |
+|---------|--------|-------|
+| Unreleased | Experimental | Initial port from the Spacelift v1.62.0 schema |
+
+## Example Usage
+
+### Scheduled delete stack
+
+{{ tffile "examples/resources/infraweave_scheduled_delete_stack/resource.tf" }}
+
+{{ .SchemaMarkdown | trimspace }}
+
+## Import
+
+Import is supported using the following syntax:
+
+{{ codefile "shell" "examples/resources/infraweave_scheduled_delete_stack/import.sh" }}

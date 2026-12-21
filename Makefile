@@ -20,14 +20,6 @@ UNIT_PKGS = $(shell GOWORK=off $(GO) list ./... | grep -v /test/acceptance)
 help:
 	@grep -E '^## ' $(MAKEFILE_LIST) | sed 's/^## //' | column -t -s ':'
 
-## init: rename the module after creating a repository from the template (make init NAME=<repo>)
-init:
-	@test -n "$(NAME)" || { echo "usage: make init NAME=<repository name>"; exit 1; }
-	@grep -rl --exclude-dir=.git weaveplatform-template . | xargs sed -i.bak 's/weaveplatform-template/$(NAME)/g'
-	@find . -name '*.bak' -not -path './.git/*' -delete
-	$(GO) mod tidy
-	@echo "renamed to github.com/weaveplatform/$(NAME); review README.md and CODEOWNERS"
-
 ## fmt: apply the formatters configured in .golangci.yml
 fmt:
 	$(GOLANGCI_LINT) fmt --config .golangci.yml ./...
@@ -59,20 +51,24 @@ cover:
 vuln:
 	$(GO) tool govulncheck ./...
 
-## build: cross-compile every cmd/* binary for each release platform into bin/ (CGO disabled)
+## build: compile the local Terraform provider
 build:
-	@mkdir -p $(BIN_DIR)
-	@for d in $$(find cmd -mindepth 1 -maxdepth 1 -type d); do \
-		name=$${d#cmd/}; \
-		for p in $(PLATFORMS); do \
-			os=$${p%/*}; arch=$${p#*/}; ext=; [ $$os = windows ] && ext=.exe; \
-			echo "$$name $$os/$$arch"; \
-			CGO_ENABLED=0 GOOS=$$os GOARCH=$$arch $(GO) build -trimpath -ldflags "$(LDFLAGS)" \
-				-o $(BIN_DIR)/$$name-$$os-$$arch$$ext ./$$d || exit 1; \
-		done; \
-	done
+	$(GO) build -ldflags "-X main.version=$(VERSION)" -o bin/terraform-provider-infraweave .
+
+## generate: regenerate Terraform schema and model packages
+generate:
+	python3 scripts/pipeline/generate.py
+	python3 scripts/pipeline/lifecycle.py
+
+## rest-parity: report upstream operations without matching served operation IDs
+rest-parity:
+	python3 scripts/pipeline/rest_parity.py
+
+## smoke: exercise the space lifecycle with Terraform and a local test server
+smoke: build
+	python3 scripts/pipeline/space_smoke.py
 
 ## gate: everything CI runs, in order
 gate: vet lint test cover vuln build
 
-.PHONY: help init fmt lint vet test cover vuln build gate
+.PHONY: help generate smoke rest-parity fmt lint vet test cover vuln build gate

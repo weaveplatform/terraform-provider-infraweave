@@ -1,0 +1,30 @@
+---
+page_title: "{{.Name}} {{.Type}} - {{.ProviderName}}"
+subcategory: "Configuration"
+description: |-
+{{ .Description | plainmarkdown | trimspace | prefixlines "  " }}
+---
+
+# {{.Name}} ({{.Type}})
+
+{{ .Description | trimspace }}
+
+## Infraweave Documentation
+
+- [Read environment variable](https://github.com/weaveplatform/infraweave/blob/4afb6844b4c9/api/api.openapi.yaml#L19978)
+
+## Example Usage
+
+### Stack scope
+
+{{ tffile "examples/data-sources/infraweave_environment_variable/data-source_stack.tf" }}
+
+### Module scope
+
+{{ tffile "examples/data-sources/infraweave_environment_variable/data-source_module.tf" }}
+
+### Context scope
+
+{{ tffile "examples/data-sources/infraweave_environment_variable/data-source_context.tf" }}
+
+{{ .SchemaMarkdown | trimspace }}

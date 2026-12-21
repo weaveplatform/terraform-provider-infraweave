@@ -1,0 +1,26 @@
+---
+page_title: "{{.Name}} {{.Type}} - {{.ProviderName}}"
+subcategory: "Templates"
+description: |-
+{{ .Description | plainmarkdown | trimspace | prefixlines "  " }}
+---
+
+# {{.Name}} ({{.Type}})
+
+{{ .Description | trimspace }}
+
+## Infraweave Documentation
+
+- [Read template version](https://github.com/weaveplatform/infraweave/blob/4afb6844b4c9/api/reference/spacelift/spacelift.openapi.yaml#L45000)
+
+## Example Usage
+
+### Look up by version id
+
+{{ tffile "examples/data-sources/infraweave_template_version/data-source_by_version_id.tf" }}
+
+### Look up by version number
+
+{{ tffile "examples/data-sources/infraweave_template_version/data-source_by_version_number.tf" }}
+
+{{ .SchemaMarkdown | trimspace }}

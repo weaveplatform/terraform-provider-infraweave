@@ -1,0 +1,66 @@
+---
+page_title: "{{.Name}} {{.Type}} - {{.ProviderName}}"
+subcategory: "Access"
+description: |-
+{{ .Description | plainmarkdown | trimspace | prefixlines "  " }}
+---
+
+# {{.Name}} ({{.Type}})
+
+{{ .Description | trimspace }}
+
+## Infraweave Documentation
+
+- [Create `POST /api/v1/{subject}-role-bindings`](https://github.com/weaveplatform/infraweave/blob/4afb6844b4c9/api/api.openapi.yaml#L25803)
+- [Read `GET /api/v1/{subject}-role-bindings/{bindingId}`](https://github.com/weaveplatform/infraweave/blob/4afb6844b4c9/api/api.openapi.yaml#L25909)
+- [Delete `DELETE /api/v1/{subject}-role-bindings/{bindingId}`](https://github.com/weaveplatform/infraweave/blob/4afb6844b4c9/api/api.openapi.yaml#L25859)
+
+## Infraweave API Permissions
+
+The provider declares the following actions for this {{.Type | lower}}. The actions needed depend on the operation and target.
+
+**Required:**
+- `SPACE_ADMIN`
+- `SPACE_READ`
+
+## Version History
+
+| Version | Status | Notes |
+|---------|--------|-------|
+| Unreleased | Experimental | Initial port from the Spacelift v1.62.0 schema |
+
+## Example Usage
+
+Each example is a separate configuration. Replace the sample identifiers with values from your account.
+
+### User scope
+
+{{ tffile "examples/resources/infraweave_role_attachment/resource.tf" }}
+
+### Api key scope
+
+{{ tffile "examples/resources/infraweave_role_attachment/resource_api_key.tf" }}
+
+### Idp group mapping scope
+
+{{ tffile "examples/resources/infraweave_role_attachment/resource_idp_group_mapping.tf" }}
+
+### Stack scope
+
+{{ tffile "examples/resources/infraweave_role_attachment/resource_stack.tf" }}
+
+### Flows project scope
+
+{{ tffile "examples/resources/infraweave_role_attachment/resource_flows_project.tf" }}
+
+### Grant a deployment key access to one space
+
+{{ tffile "examples/resources/infraweave_role_attachment/resource_connected.tf" }}
+
+{{ .SchemaMarkdown | trimspace }}
+
+## Import
+
+Import is supported using the following syntax:
+
+{{ codefile "shell" "examples/resources/infraweave_role_attachment/import.sh" }}

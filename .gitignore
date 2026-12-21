@@ -21,3 +21,9 @@ go.work.sum
 .vscode/
 *.swp
 .DS_Store
+
+# Python code generation
+__pycache__/
+
+# GoReleaser output
+/dist/

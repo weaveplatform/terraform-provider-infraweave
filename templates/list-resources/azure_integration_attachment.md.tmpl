@@ -1,0 +1,28 @@
+---
+page_title: "{{.Name}} {{.Type}} - {{.ProviderName}}"
+subcategory: "Cloud"
+description: |-
+  Discover infraweave_azure_integration_attachment identities within one parent scope using Terraform query.
+---
+
+# {{.Name}} ({{.Type}})
+
+Discover infraweave_azure_integration_attachment identities within one parent scope using Terraform query.
+
+## Infraweave REST API
+
+- `/api/v1/azure-integrations/{parent}`
+
+Run `terraform query` with Terraform 1.14 or later. For a full read, replace the sample ID with an identity from the discovery query.
+
+## Example Usage
+
+### Discover by integration id
+
+{{ tffile "examples/list-resources/infraweave_azure_integration_attachment/list_by_integration_id.tfquery.hcl" }}
+
+### Read the full resource by exact identity
+
+{{ tffile "examples/list-resources/infraweave_azure_integration_attachment/list_by_id.tfquery.hcl" }}
+
+{{ .SchemaMarkdown | trimspace }}

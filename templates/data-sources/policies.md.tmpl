@@ -1,0 +1,26 @@
+---
+page_title: "{{.Name}} {{.Type}} - {{.ProviderName}}"
+subcategory: "Policies"
+description: |-
+{{ .Description | plainmarkdown | trimspace | prefixlines "  " }}
+---
+
+# {{.Name}} ({{.Type}})
+
+{{ .Description | trimspace }}
+
+## Infraweave Documentation
+
+- [Read policies](https://github.com/weaveplatform/infraweave/blob/4afb6844b4c9/api/api.openapi.yaml#L14041)
+
+## Example Usage
+
+### Read policies
+
+{{ tffile "examples/data-sources/infraweave_policies/data-source.tf" }}
+
+### Without optional filters
+
+{{ tffile "examples/data-sources/infraweave_policies/data-source_all.tf" }}
+
+{{ .SchemaMarkdown | trimspace }}

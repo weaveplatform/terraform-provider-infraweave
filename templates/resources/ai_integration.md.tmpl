@@ -1,0 +1,59 @@
+---
+page_title: "{{.Name}} {{.Type}} - {{.ProviderName}}"
+subcategory: "AI"
+description: |-
+{{ .Description | plainmarkdown | trimspace | prefixlines "  " }}
+---
+
+# {{.Name}} ({{.Type}})
+
+{{ .Description | trimspace }}
+
+## Infraweave Documentation
+
+- [Create `POST /api/v1/ai-integrations`](https://github.com/weaveplatform/infraweave/blob/4afb6844b4c9/api/reference/spacelift/spacelift.openapi.yaml#L24522) (reference only)
+- [Read `GET /api/v1/ai-integrations/{aiIntegrationId}`](https://github.com/weaveplatform/infraweave/blob/4afb6844b4c9/api/reference/spacelift/spacelift.openapi.yaml#L24586) (reference only)
+- [Update `PUT /api/v1/ai-integrations/{aiIntegrationId}`](https://github.com/weaveplatform/infraweave/blob/4afb6844b4c9/api/reference/spacelift/spacelift.openapi.yaml#L24618) (reference only)
+- [Delete `DELETE /api/v1/ai-integrations/{aiIntegrationId}`](https://github.com/weaveplatform/infraweave/blob/4afb6844b4c9/api/reference/spacelift/spacelift.openapi.yaml#L24556) (reference only)
+
+## Infraweave API Permissions
+
+The provider does not declare specific actions for this {{.Type | lower}}. Check the API permissions for your deployment.
+
+## Version History
+
+| Version | Status | Notes |
+|---------|--------|-------|
+| Unreleased | Experimental | Initial port from the Spacelift v1.62.0 schema |
+
+## Example Usage
+
+Each example is a separate configuration. Replace the sample identifiers with values from your account.
+
+### OpenAI
+
+{{ tffile "examples/resources/infraweave_ai_integration/resource.tf" }}
+
+### Anthropic
+
+{{ tffile "examples/resources/infraweave_ai_integration/resource_anthropic.tf" }}
+
+### Google
+
+{{ tffile "examples/resources/infraweave_ai_integration/resource_google.tf" }}
+
+### Amazon Bedrock with an AWS integration
+
+{{ tffile "examples/resources/infraweave_ai_integration/resource_bedrock.tf" }}
+
+### Toggle an imported, provider-managed integration
+
+{{ tffile "examples/resources/infraweave_ai_integration/resource_connected.tf" }}
+
+{{ .SchemaMarkdown | trimspace }}
+
+## Import
+
+Import is supported using the following syntax:
+
+{{ codefile "shell" "examples/resources/infraweave_ai_integration/import.sh" }}

@@ -1,0 +1,50 @@
+---
+page_title: "{{.Name}} {{.Type}} - {{.ProviderName}}"
+subcategory: "Access"
+description: |-
+  Discover infraweave_role_attachment identities within one parent scope using Terraform query.
+---
+
+# {{.Name}} ({{.Type}})
+
+Discover infraweave_role_attachment identities within one parent scope using Terraform query.
+
+## Infraweave REST API
+
+- `/api/v1/managed-users/{parent}/user-role-bindings`
+- `/api/v1/api-keys/{parent}/api-key-role-bindings`
+- `/api/v1/managed-user-groups/{parent}/user-role-bindings`
+- `/api/v1/stacks/{parent}/role-bindings`
+- `/api/v1/flows-projects`
+
+Set exactly one of `user_id`, `api_key_id`, `stack_id`, `idp_group_mapping_id`, `flows_project_id`.
+
+Run `terraform query` with Terraform 1.14 or later. For a full read, replace the sample ID with an identity from the discovery query.
+
+## Example Usage
+
+### Discover by user id
+
+{{ tffile "examples/list-resources/infraweave_role_attachment/list_by_user_id.tfquery.hcl" }}
+
+### Discover by api key id
+
+{{ tffile "examples/list-resources/infraweave_role_attachment/list_by_api_key_id.tfquery.hcl" }}
+
+### Discover by stack id
+
+{{ tffile "examples/list-resources/infraweave_role_attachment/list_by_stack_id.tfquery.hcl" }}
+
+### Discover by idp group mapping id
+
+{{ tffile "examples/list-resources/infraweave_role_attachment/list_by_idp_group_mapping_id.tfquery.hcl" }}
+
+### Discover by flows project id
+
+{{ tffile "examples/list-resources/infraweave_role_attachment/list_by_flows_project_id.tfquery.hcl" }}
+
+### Read the full resource by exact identity
+
+{{ tffile "examples/list-resources/infraweave_role_attachment/list_by_id.tfquery.hcl" }}
+
+{{ .SchemaMarkdown | trimspace }}
