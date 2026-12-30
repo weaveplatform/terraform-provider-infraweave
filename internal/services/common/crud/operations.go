@@ -24,33 +24,50 @@ import (
 func workerCredentials() (string, string, error) {
 	key, e := rsa.GenerateKey(rand.Reader, 4096)
 	if e != nil {
-		return "", "", e
+		return "", "", fmt.Errorf("generate worker key: %w", e)
 	}
-	csr, e := x509.CreateCertificateRequest(rand.Reader, &x509.CertificateRequest{Subject: pkix.Name{CommonName: "infraweave worker pool"}}, key)
+	csr, e := x509.CreateCertificateRequest(
+		rand.Reader,
+		&x509.CertificateRequest{Subject: pkix.Name{CommonName: "infraweave worker pool"}},
+		key,
+	)
 	if e != nil {
-		return "", "", e
+		return "", "", fmt.Errorf("create worker signing request: %w", e)
 	}
 	der, e := x509.MarshalPKCS8PrivateKey(key)
 	if e != nil {
-		return "", "", e
+		return "", "", fmt.Errorf("encode worker key: %w", e)
 	}
 	encode := func(kind string, data []byte) string {
-		return base64.StdEncoding.EncodeToString(pem.EncodeToMemory(&pem.Block{Type: kind, Bytes: data}))
+		return base64.StdEncoding.EncodeToString(
+			pem.EncodeToMemory(&pem.Block{Type: kind, Bytes: data}),
+		)
 	}
 	return encode("CERTIFICATE REQUEST", csr), encode("PRIVATE KEY", der), nil
 }
 
 // resetWorker rotates a worker pool's credentials after its signing request changes.
 func (c Client) resetWorker(ctx context.Context, id, csr string, v object) error {
-	r, e := c.SDK.API.WorkerPoolResetWithResponse(ctx, id, nil, api.WorkerPoolResetJSONRequestBody{CertificateSigningRequest: csr})
+	r, e := c.SDK.API.WorkerPoolResetWithResponse(
+		ctx,
+		id,
+		nil,
+		api.WorkerPoolResetJSONRequestBody{CertificateSigningRequest: csr},
+	)
 	if e != nil {
-		return e
+		return fmt.Errorf("reset worker: %w", e)
 	}
 	if e = sdk.Check(r.HTTPResponse, r.Body); e != nil {
-		return resterrors.ForRequest(e, http.MethodPost, "/worker-pools/{workerPoolId}/reset")
+		return fmt.Errorf(
+			"reset worker: %w",
+			resterrors.ForRequest(e, http.MethodPost, "/worker-pools/{workerPoolId}/reset"),
+		)
 	}
 	if r.JSON200 == nil {
-		return resterrors.LocalError("Expected worker pool credentials.")
+		return fmt.Errorf(
+			"worker or run operation: %w",
+			resterrors.LocalError("Expected worker pool credentials."),
+		)
 	}
 	v["config"] = r.JSON200.Config
 	v["csr"] = csr
@@ -71,10 +88,11 @@ func (c Client) waitRun(ctx context.Context, id string, m object) error {
 	// Only the configured operation deadline may satisfy continue_on_timeout.
 	// Terraform cancellation and earlier parent deadlines must still fail.
 	interrupted := func() error {
-		if options["continueOnTimeout"] == true && errors.Is(context.Cause(ctx), errOperationTimeout) {
+		if options["continueOnTimeout"] == true &&
+			errors.Is(context.Cause(ctx), errOperationTimeout) {
 			return nil
 		}
-		return ctx.Err()
+		return fmt.Errorf("wait for run: %w", ctx.Err())
 	}
 	ticker := time.NewTicker(constants.DefaultPollingInterval)
 	defer ticker.Stop()
@@ -87,13 +105,16 @@ func (c Client) waitRun(ctx context.Context, id string, m object) error {
 			return interrupted()
 		}
 		if e != nil {
-			return e
+			return fmt.Errorf("poll run: %w", e)
 		}
 		if e = sdk.Check(response.HTTPResponse, response.Body); e != nil {
-			return e
+			return fmt.Errorf("poll run: %w", e)
 		}
 		if response.JSON200 == nil {
-			return resterrors.LocalError("Expected a run response.")
+			return fmt.Errorf(
+				"worker or run operation: %w",
+				resterrors.LocalError("Expected a run response."),
+			)
 		}
 		state := response.JSON200.State
 		for _, v := range target {
@@ -102,8 +123,16 @@ func (c Client) waitRun(ctx context.Context, id string, m object) error {
 			}
 		}
 		switch state {
-		case api.RunStateFINISHED, api.RunStateCANCELED, api.RunStateDISCARDED, api.RunStateFAILED, api.RunStateSKIPPED, api.RunStateSTOPPED:
-			return resterrors.LocalError(fmt.Sprintf("Run ended in %s.", state))
+		case api.RunStateFINISHED,
+			api.RunStateCANCELED,
+			api.RunStateDISCARDED,
+			api.RunStateFAILED,
+			api.RunStateSKIPPED,
+			api.RunStateSTOPPED:
+			return fmt.Errorf(
+				"worker or run operation: %w",
+				resterrors.LocalError(fmt.Sprintf("Run ended in %s.", state)),
+			)
 		}
 		select {
 		case <-ctx.Done():

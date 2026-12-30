@@ -13,10 +13,13 @@ import (
 )
 
 func TestScalarPresence(t *testing.T) {
-	if FrameworkToRESTString(types.StringNull()) != nil || FrameworkToRESTBool(types.BoolUnknown()) != nil || FrameworkToRESTNumber(types.NumberNull()) != nil {
+	if FrameworkToRESTString(types.StringNull()) != nil ||
+		FrameworkToRESTBool(types.BoolUnknown()) != nil ||
+		FrameworkToRESTNumber(types.NumberNull()) != nil {
 		t.Fatal("unset field became a value")
 	}
-	if FrameworkToRESTString(types.StringValue("")) != "" || FrameworkToRESTBool(types.BoolValue(false)) != false {
+	if FrameworkToRESTString(types.StringValue("")) != "" ||
+		FrameworkToRESTBool(types.BoolValue(false)) != false {
 		t.Fatal("lost explicit empty value")
 	}
 	if FrameworkToRESTNumber(types.NumberValue(big.NewFloat(0.125))) != json.Number("0.125") {
@@ -62,17 +65,32 @@ func TestStateAndNestedCollections(t *testing.T) {
 		"items":    []any{object{"space": object{"id": "test"}, "enabled": true}},
 		"settings": object{"enabled": false},
 	}}
-	if got := s.RESTToFrameworkString("id", types.StringValue("configured")); got.ValueString() != "configured" {
+	if got := s.RESTToFrameworkString(
+		"id",
+		types.StringValue("configured"),
+	); got.ValueString() != "configured" {
 		t.Fatal(got)
 	}
-	if got := s.RESTToFrameworkBool("enabled", types.BoolUnknown()); got.IsNull() || got.ValueBool() {
+	if got := s.RESTToFrameworkBool(
+		"enabled",
+		types.BoolUnknown(),
+	); got.IsNull() ||
+		got.ValueBool() {
 		t.Fatal(got)
 	}
-	if got := s.RESTToFrameworkNumber("priority", types.NumberUnknown()); got.ValueBigFloat().Sign() != 0 {
+	if got := s.RESTToFrameworkNumber(
+		"priority",
+		types.NumberUnknown(),
+	); got.ValueBigFloat().
+		Sign() !=
+		0 {
 		t.Fatal(got)
 	}
 	s.Refresh = true
-	if got := s.RESTToFrameworkString("id", types.StringValue("configured")); got.ValueString() != "remote" {
+	if got := s.RESTToFrameworkString(
+		"id",
+		types.StringValue("configured"),
+	); got.ValueString() != "remote" {
 		t.Fatal(got)
 	}
 	if got := s.RESTToFrameworkString("missing", types.StringUnknown()); !got.IsNull() {
@@ -86,13 +104,18 @@ func TestStateAndNestedCollections(t *testing.T) {
 	if FrameworkToRESTMap(meta).(object)["a"] != "one" {
 		t.Fatal(meta)
 	}
-	shape := types.ObjectType{AttrTypes: map[string]attr.Type{"space_id": types.StringType, "enabled": types.BoolType}}
+	shape := types.ObjectType{
+		AttrTypes: map[string]attr.Type{"space_id": types.StringType, "enabled": types.BoolType},
+	}
 	list := s.RESTToFrameworkList("items", types.ListNull(shape))
 	settings := s.RESTToFrameworkObject("settings", types.ObjectNull(shape.AttrTypes))
 	if d.HasError() {
 		t.Fatal(d)
 	}
-	if !reflect.DeepEqual(FrameworkToRESTList(list), []any{object{"space_id": "test", "enabled": true}}) {
+	if !reflect.DeepEqual(
+		FrameworkToRESTList(list),
+		[]any{object{"space_id": "test", "enabled": true}},
+	) {
 		t.Fatal(list)
 	}
 	if FrameworkToRESTObject(settings).(object)["enabled"] != false {
@@ -102,8 +125,15 @@ func TestStateAndNestedCollections(t *testing.T) {
 
 func TestMalformedResponsePreservesStateAndRedacts(t *testing.T) {
 	var d diag.Diagnostics
-	s := State{Context: t.Context(), Refresh: true, Diagnostics: &d, Remote: object{"priority": "private-value", "secret": "masked"}}
-	if s.RESTToFrameworkString("secret", types.StringValue("existing")).ValueString() != "existing" {
+	s := State{
+		Context:     t.Context(),
+		Refresh:     true,
+		Diagnostics: &d,
+		Remote:      object{"priority": "private-value", "secret": "masked"},
+	}
+	if s.RESTToFrameworkString("secret", types.StringValue("existing")).
+		ValueString() !=
+		"existing" {
 		t.Fatal("lost secret")
 	}
 	old := types.NumberValue(big.NewFloat(3))
@@ -112,5 +142,19 @@ func TestMalformedResponsePreservesStateAndRedacts(t *testing.T) {
 	}
 	if strings.Contains(d[0].Detail(), "private-value") {
 		t.Fatal("wire value leaked")
+	}
+}
+
+func TestNestedNullValues(t *testing.T) {
+	for _, value := range []attr.Value{
+		types.ObjectNull(map[string]attr.Type{}), types.NumberUnknown(), types.ListNull(types.StringType),
+		types.SetUnknown(types.StringType), types.MapNull(types.StringType),
+	} {
+		if got := field(value); got != nil {
+			t.Errorf("%s serialized as %v", value.Type(t.Context()), got)
+		}
+	}
+	if BoolPointer(types.BoolNull()) != nil {
+		t.Error("null bool should remain unset")
 	}
 }

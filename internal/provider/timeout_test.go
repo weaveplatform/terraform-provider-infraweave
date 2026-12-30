@@ -13,15 +13,22 @@ import (
 // TestInvalidOperationTimeout verifies that every supported override is checked before any REST call.
 func TestInvalidOperationTimeout(t *testing.T) {
 	for _, tc := range []struct{ kind, op string }{
-		{"run", "create"}, {"task", "create"}, {"stack_destructor", "delete"},
-		{"template_deployment", "create"}, {"template_deployment", "update"}, {"template_deployment", "delete"},
+		{"run", "create"},
+		{"task", "create"},
+		{"stack_destructor", "delete"},
+		{"template_deployment", "create"},
+		{"template_deployment", "update"},
+		{"template_deployment", "delete"},
 	} {
 		t.Run(tc.kind+"/"+tc.op, func(t *testing.T) {
 			ctx := t.Context()
 			name := "infraweave_" + tc.kind
 			r := configuredResource(t, ctx, name, fixture(t))
 			s := resourceSchemas[name]()
-			raw, err := tf.ValueFromJSON([]byte(fmt.Sprintf(`{"timeouts":{"%s":"bad"}}`, tc.op)), s.Type().TerraformType(ctx))
+			raw, err := tf.ValueFromJSON(
+				[]byte(fmt.Sprintf(`{"timeouts":{"%s":"bad"}}`, tc.op)),
+				s.Type().TerraformType(ctx),
+			)
 			if err != nil {
 				t.Fatal(err)
 			}

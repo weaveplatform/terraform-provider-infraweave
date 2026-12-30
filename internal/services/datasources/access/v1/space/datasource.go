@@ -4,6 +4,7 @@ import (
 	"context"
 
 	f "github.com/hashicorp/terraform-plugin-framework/datasource"
+
 	"github.com/weaveplatform/infraweave/pkg/sdk"
 	"github.com/weaveplatform/terraform-provider-infraweave/internal/constants"
 )
@@ -24,7 +25,11 @@ func (s *SpaceDataSource) Schema(_ context.Context, _ f.SchemaRequest, r *f.Sche
 }
 
 // Configure sets the Infraweave client for the data source.
-func (s *SpaceDataSource) Configure(_ context.Context, q f.ConfigureRequest, r *f.ConfigureResponse) {
+func (s *SpaceDataSource) Configure(
+	_ context.Context,
+	q f.ConfigureRequest,
+	r *f.ConfigureResponse,
+) {
 	if q.ProviderData != nil {
 		s.client = q.ProviderData.(*sdk.Client)
 	}

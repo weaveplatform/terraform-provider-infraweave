@@ -3,11 +3,14 @@ package resolvers
 import (
 	"context"
 	"errors"
+	"fmt"
 
 	"github.com/weaveplatform/infraweave/pkg/client/api"
 	"github.com/weaveplatform/infraweave/pkg/sdk"
 	"github.com/weaveplatform/terraform-provider-infraweave/internal/constants"
 )
+
+var errTopSpace = errors.New("top space unavailable")
 
 // Parent resolves the root alias or an omitted parent to the account's top space slug.
 func Parent(ctx context.Context, c *sdk.Client, id string) (string, error) {
@@ -18,10 +21,10 @@ func Parent(ctx context.Context, c *sdk.Client, id string) (string, error) {
 	for {
 		r, e := c.API.SpacesWithResponse(ctx, p)
 		if e != nil {
-			return "", e
+			return "", fmt.Errorf("resolve top space: %w", e)
 		}
 		if e = sdk.Check(r.HTTPResponse, r.Body); e != nil {
-			return "", e
+			return "", fmt.Errorf("resolve top space: %w", e)
 		}
 		if r.JSON200 == nil {
 			break
@@ -36,5 +39,5 @@ func Parent(ctx context.Context, c *sdk.Client, id string) (string, error) {
 		}
 		p.Cursor = r.JSON200.NextCursor
 	}
-	return "", errors.New("top space unavailable")
+	return "", errTopSpace
 }

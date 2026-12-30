@@ -12,6 +12,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-log/tflog"
+
 	"github.com/weaveplatform/infraweave/pkg/sdk"
 	"github.com/weaveplatform/terraform-provider-infraweave/internal/constants"
 )
@@ -109,7 +110,13 @@ type response interface {
 
 // HandleRESTError applies lifecycle-specific state handling before reporting a failure.
 // A Read invoked by Create or Update must retain its seed while the write propagates.
-func HandleRESTError[T response](ctx context.Context, err error, resp T, operation string, permissions []string) {
+func HandleRESTError[T response](
+	ctx context.Context,
+	err error,
+	resp T,
+	operation string,
+	permissions []string,
+) {
 	if err == nil {
 		return
 	}
@@ -137,7 +144,13 @@ func HandleRESTError[T response](ctx context.Context, err error, resp T, operati
 }
 
 // Report adds a diagnostic without changing state, including for failed dependency lookups.
-func Report(ctx context.Context, err error, d *diag.Diagnostics, operation string, permissions []string) {
+func Report(
+	ctx context.Context,
+	err error,
+	d *diag.Diagnostics,
+	operation string,
+	permissions []string,
+) {
 	status := statusCode(err)
 	fields := map[string]any{constants.LogFieldOperation: operation, "http_status": status}
 	summary := "Infraweave " + operation + " failed"

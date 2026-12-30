@@ -8,6 +8,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-log/tflog"
+
 	"github.com/weaveplatform/infraweave/pkg/sdk"
 	"github.com/weaveplatform/terraform-provider-infraweave/internal/constants"
 	"github.com/weaveplatform/terraform-provider-infraweave/internal/services/common/crud"
@@ -25,7 +26,11 @@ import (
 //   - GET /api/v1/spaces (when resolving the top space)
 //
 // Reference: https://github.com/weaveplatform/infraweave/blob/4afb6844b4c9/api/api.openapi.yaml#L17444
-func (r *SpaceResource) Create(ctx context.Context, req resource.CreateRequest, resp *resource.CreateResponse) {
+func (r *SpaceResource) Create(
+	ctx context.Context,
+	req resource.CreateRequest,
+	resp *resource.CreateResponse,
+) {
 	var object SpaceResourceModel
 
 	ctx = tflog.SetField(ctx, constants.LogFieldTypeName, ResourceName)
@@ -54,7 +59,13 @@ func (r *SpaceResource) Create(ctx context.Context, req resource.CreateRequest, 
 		err = sdk.Check(createdResource.HTTPResponse, createdResource.Body)
 	}
 	if err != nil {
-		errors.HandleRESTError(ctx, err, resp, constants.TfOperationCreate, r.WritePermissions[constants.TfOperationCreate])
+		errors.HandleRESTError(
+			ctx,
+			err,
+			resp,
+			constants.TfOperationCreate,
+			r.WritePermissions[constants.TfOperationCreate],
+		)
 		return
 	}
 
@@ -65,18 +76,30 @@ func (r *SpaceResource) Create(ctx context.Context, req resource.CreateRequest, 
 	object.ID = types.StringValue(createdResource.JSON201.Id)
 
 	ctx = tflog.SetField(ctx, constants.LogFieldID, object.ID.ValueString())
-	tflog.Debug(ctx, fmt.Sprintf("Successfully created %s with ID: %s", ResourceName, object.ID.ValueString()))
+	tflog.Debug(
+		ctx,
+		fmt.Sprintf("Successfully created %s with ID: %s", ResourceName, object.ID.ValueString()),
+	)
 
 	resp.Diagnostics.Append(resp.State.Set(ctx, &object)...)
 	if resp.Diagnostics.HasError() {
 		return
 	}
-	resp.Diagnostics.Append(crud.SetIdentity(ctx, resp.Identity, map[string]any{constants.AttrID: object.ID.ValueString()})...)
+	resp.Diagnostics.Append(
+		crud.SetIdentity(
+			ctx,
+			resp.Identity,
+			map[string]any{constants.AttrID: object.ID.ValueString()},
+		)...)
 	if resp.Diagnostics.HasError() {
 		return
 	}
 
-	readReq := resource.ReadRequest{State: resp.State, ProviderMeta: req.ProviderMeta, Identity: resp.Identity}
+	readReq := resource.ReadRequest{
+		State:        resp.State,
+		ProviderMeta: req.ProviderMeta,
+		Identity:     resp.Identity,
+	}
 	resp.Diagnostics.Append(crud.SetPartialState(&resp.State)...)
 	if resp.Diagnostics.HasError() {
 		return
@@ -90,7 +113,10 @@ func (r *SpaceResource) Create(ctx context.Context, req resource.CreateRequest, 
 
 	err = crud.ReadWithRetry(ctx, r.Read, readReq, stateContainer, opts)
 	if err != nil {
-		resp.Diagnostics.AddError("Error reading resource state after create", fmt.Sprintf("Could not read resource state: %s: %s", ResourceName, err.Error()))
+		resp.Diagnostics.AddError(
+			"Error reading resource state after create",
+			fmt.Sprintf("Could not read resource state: %s: %s", ResourceName, err.Error()),
+		)
 		return
 	}
 
@@ -105,7 +131,11 @@ func (r *SpaceResource) Create(ctx context.Context, req resource.CreateRequest, 
 //   - GET /api/v1/spaces (when resolving the top space)
 //
 // Reference: https://github.com/weaveplatform/infraweave/blob/4afb6844b4c9/api/api.openapi.yaml#L17653
-func (r *SpaceResource) Read(ctx context.Context, req resource.ReadRequest, resp *resource.ReadResponse) {
+func (r *SpaceResource) Read(
+	ctx context.Context,
+	req resource.ReadRequest,
+	resp *resource.ReadResponse,
+) {
 	var object SpaceResourceModel
 	var identity sharedmodels.ResourceIdentity
 
@@ -187,7 +217,11 @@ func (r *SpaceResource) Read(ctx context.Context, req resource.ReadRequest, resp
 //   - GET /api/v1/spaces (when resolving the top space)
 //
 // Reference: https://github.com/weaveplatform/infraweave/blob/4afb6844b4c9/api/api.openapi.yaml#L17766
-func (r *SpaceResource) Update(ctx context.Context, req resource.UpdateRequest, resp *resource.UpdateResponse) {
+func (r *SpaceResource) Update(
+	ctx context.Context,
+	req resource.UpdateRequest,
+	resp *resource.UpdateResponse,
+) {
 	var plan SpaceResourceModel
 	var state SpaceResourceModel
 
@@ -218,12 +252,23 @@ func (r *SpaceResource) Update(ctx context.Context, req resource.UpdateRequest, 
 		return
 	}
 
-	updatedResource, err := r.client.API.SpaceUpdateWithResponse(ctx, state.ID.ValueString(), nil, requestBody)
+	updatedResource, err := r.client.API.SpaceUpdateWithResponse(
+		ctx,
+		state.ID.ValueString(),
+		nil,
+		requestBody,
+	)
 	if err == nil {
 		err = sdk.Check(updatedResource.HTTPResponse, updatedResource.Body)
 	}
 	if err != nil {
-		errors.HandleRESTError(ctx, err, resp, constants.TfOperationUpdate, r.WritePermissions[constants.TfOperationUpdate])
+		errors.HandleRESTError(
+			ctx,
+			err,
+			resp,
+			constants.TfOperationUpdate,
+			r.WritePermissions[constants.TfOperationUpdate],
+		)
 		return
 	}
 
@@ -231,12 +276,21 @@ func (r *SpaceResource) Update(ctx context.Context, req resource.UpdateRequest, 
 	if resp.Diagnostics.HasError() {
 		return
 	}
-	resp.Diagnostics.Append(crud.SetIdentity(ctx, resp.Identity, map[string]any{constants.AttrID: plan.ID.ValueString()})...)
+	resp.Diagnostics.Append(
+		crud.SetIdentity(
+			ctx,
+			resp.Identity,
+			map[string]any{constants.AttrID: plan.ID.ValueString()},
+		)...)
 	if resp.Diagnostics.HasError() {
 		return
 	}
 
-	readReq := resource.ReadRequest{State: resp.State, ProviderMeta: req.ProviderMeta, Identity: resp.Identity}
+	readReq := resource.ReadRequest{
+		State:        resp.State,
+		ProviderMeta: req.ProviderMeta,
+		Identity:     resp.Identity,
+	}
 	resp.Diagnostics.Append(crud.SetPartialState(&resp.State)...)
 	if resp.Diagnostics.HasError() {
 		return
@@ -250,11 +304,17 @@ func (r *SpaceResource) Update(ctx context.Context, req resource.UpdateRequest, 
 
 	err = crud.ReadWithRetry(ctx, r.Read, readReq, stateContainer, opts)
 	if err != nil {
-		resp.Diagnostics.AddError("Error reading resource state after update", fmt.Sprintf("Could not read resource state: %s: %s", ResourceName, err.Error()))
+		resp.Diagnostics.AddError(
+			"Error reading resource state after update",
+			fmt.Sprintf("Could not read resource state: %s: %s", ResourceName, err.Error()),
+		)
 		return
 	}
 
-	tflog.Debug(ctx, fmt.Sprintf("Finished updating %s with ID: %s", ResourceName, state.ID.ValueString()))
+	tflog.Debug(
+		ctx,
+		fmt.Sprintf("Finished updating %s with ID: %s", ResourceName, state.ID.ValueString()),
+	)
 }
 
 // Delete handles the Delete operation for the infraweave_space resource.
@@ -264,7 +324,11 @@ func (r *SpaceResource) Update(ctx context.Context, req resource.UpdateRequest, 
 //   - DELETE /api/v1/spaces/{spaceId}
 //
 // Reference: https://github.com/weaveplatform/infraweave/blob/4afb6844b4c9/api/api.openapi.yaml#L17601
-func (r *SpaceResource) Delete(ctx context.Context, req resource.DeleteRequest, resp *resource.DeleteResponse) {
+func (r *SpaceResource) Delete(
+	ctx context.Context,
+	req resource.DeleteRequest,
+	resp *resource.DeleteResponse,
+) {
 	var object SpaceResourceModel
 
 	ctx = tflog.SetField(ctx, constants.LogFieldTypeName, ResourceName)
@@ -292,7 +356,13 @@ func (r *SpaceResource) Delete(ctx context.Context, req resource.DeleteRequest, 
 		err = sdk.Check(response.HTTPResponse, response.Body)
 	}
 	if err != nil {
-		errors.HandleRESTError(ctx, err, resp, constants.TfOperationDelete, r.WritePermissions[constants.TfOperationDelete])
+		errors.HandleRESTError(
+			ctx,
+			err,
+			resp,
+			constants.TfOperationDelete,
+			r.WritePermissions[constants.TfOperationDelete],
+		)
 		return
 	}
 

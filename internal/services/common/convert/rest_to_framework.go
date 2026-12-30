@@ -3,11 +3,13 @@ package convert
 import (
 	"context"
 	"encoding/json"
+	"strings"
+
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/types"
+	"github.com/hashicorp/terraform-plugin-go/tfprotov6"
 	tf "github.com/hashicorp/terraform-plugin-go/tftypes"
-	"strings"
 )
 
 type object = map[string]any
@@ -131,7 +133,8 @@ func read[T attr.Value](s State, key string, old T) T {
 		s.Diagnostics.AddError("Cannot read "+key, err.Error())
 		return old
 	}
-	if prior.IsFullyKnown() && !prior.IsNull() && (!s.Refresh || key == "secret" || key == "private_key" || key == "config" || key == "webhook_secret" || key == "webhook_password") {
+	if prior.IsFullyKnown() && !prior.IsNull() &&
+		(!s.Refresh || key == "secret" || key == "private_key" || key == "config" || key == "webhook_secret" || key == "webhook_password") {
 		return old
 	}
 	v, found := Lookup(s.Remote, key)
@@ -154,7 +157,7 @@ func read[T attr.Value](s State, key string, old T) T {
 	data, err := json.Marshal(project(wireType, v))
 	if err == nil {
 		var raw tf.Value
-		raw, err = tf.ValueFromJSON(data, wireType)
+		raw, err = (tfprotov6.DynamicValue{JSON: data}).Unmarshal(wireType)
 		if err == nil {
 			value, e := typ.ValueFromTerraform(ctx, raw)
 			if result, ok := value.(T); ok && e == nil {

@@ -4,6 +4,7 @@ import (
 	"context"
 
 	"github.com/hashicorp/terraform-plugin-framework/diag"
+
 	"github.com/weaveplatform/infraweave/pkg/client/api"
 	"github.com/weaveplatform/terraform-provider-infraweave/internal/constants"
 	"github.com/weaveplatform/terraform-provider-infraweave/internal/services/common/convert"
@@ -11,12 +12,22 @@ import (
 )
 
 // MapRemoteStateToTerraform maps the REST space response to Terraform state.
-func MapRemoteStateToTerraform(ctx context.Context, data SpaceDataSourceModel, remote *api.Space, d *diag.Diagnostics) SpaceDataSourceModel {
+func MapRemoteStateToTerraform(
+	ctx context.Context,
+	data SpaceDataSourceModel,
+	remote *api.Space,
+	d *diag.Diagnostics,
+) SpaceDataSourceModel {
 	if remote == nil {
 		logging.SkipState(ctx, constants.LogKindDataSource, constants.ServiceSpace)
 		return data
 	}
-	log := logging.Start(ctx, constants.LogKindDataSource, constants.ServiceSpace, constants.LogActionMapState)
+	log := logging.Start(
+		ctx,
+		constants.LogKindDataSource,
+		constants.ServiceSpace,
+		constants.LogActionMapState,
+	)
 	defer log.Finish(d)
 	data.Id = convert.RESTToFrameworkString(&remote.Id)
 	log.Target(data.Id)

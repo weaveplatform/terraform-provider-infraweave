@@ -3,6 +3,7 @@ package crud
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"net/url"
 	"slices"
@@ -24,7 +25,10 @@ func one(items []any, key, value string) (object, error) {
 			continue
 		}
 		if match != nil {
-			return nil, resterrors.LocalError("ambiguous REST result")
+			return nil, fmt.Errorf(
+				"read resource: %w",
+				resterrors.LocalError("ambiguous REST result"),
+			)
 		}
 		match = m
 	}
@@ -48,7 +52,10 @@ func byPath(items []any, path string) (object, error) {
 		parent := str(m["parentSpace"])
 		for i := 0; parent != ""; i++ {
 			if i >= len(items) {
-				return nil, resterrors.LocalError("cyclic space hierarchy")
+				return nil, fmt.Errorf(
+					"read resource: %w",
+					resterrors.LocalError("cyclic space hierarchy"),
+				)
 			}
 			ancestor, ok := index[parent]
 			if !ok {
@@ -60,7 +67,10 @@ func byPath(items []any, path string) (object, error) {
 		}
 		if p == strings.Trim(path, "/") && p != "" {
 			if match != nil {
-				return nil, resterrors.LocalError("ambiguous space path")
+				return nil, fmt.Errorf(
+					"read resource: %w",
+					resterrors.LocalError("ambiguous space path"),
+				)
 			}
 			match = m
 		}
@@ -146,9 +156,17 @@ func (c Client) fetch(ctx context.Context, b Contract, m object) (object, error)
 		}
 		return nil, missing
 	case "account", "default_runner_image":
-		paths := map[string]string{constants.AttrID: "/id", "name": "/name", "aws_account_id": "/installation-aws-account-id", "tier": "/tier"}
+		paths := map[string]string{
+			constants.AttrID: "/id",
+			"name":           "/name",
+			"aws_account_id": "/installation-aws-account-id",
+			"tier":           "/tier",
+		}
 		if kind == "default_runner_image" {
-			paths = map[string]string{"private": "/default-private-worker-pool-runner-image", "public": "/default-public-worker-pool-runner-image"}
+			paths = map[string]string{
+				"private": "/default-private-worker-pool-runner-image",
+				"public":  "/default-public-worker-pool-runner-image",
+			}
 		}
 		result := object{constants.AttrID: kind}
 		for key, p := range paths {
@@ -162,7 +180,7 @@ func (c Client) fetch(ctx context.Context, b Contract, m object) (object, error)
 	case "tool_versions":
 		p := map[string]string{"OPEN_TOFU": "/open-tofu-versions", "TERRAFORM_FOSS": "/terraform-versions", "KUBECTL": "/kubectl-versions", "TERRAGRUNT": "/terragrunt-versions"}[str(m["tool"])]
 		if p == "" {
-			return nil, resterrors.LocalError("unknown tool")
+			return nil, fmt.Errorf("read resource: %w", resterrors.LocalError("unknown tool"))
 		}
 		v, e := c.call(ctx, http.MethodGet, p, nil)
 		return object{constants.AttrID: m["tool"], "versions": v}, e
@@ -180,7 +198,11 @@ func (c Client) fetch(ctx context.Context, b Contract, m object) (object, error)
 			}
 			return one(items, key, value)
 		}
-	case "azure_devops_integration", "gitlab_integration", "github_enterprise_integration", "bitbucket_cloud_integration", "bitbucket_datacenter_integration":
+	case "azure_devops_integration",
+		"gitlab_integration",
+		"github_enterprise_integration",
+		"bitbucket_cloud_integration",
+		"bitbucket_datacenter_integration":
 		if str(m[constants.AttrID]) == "" {
 			items, e := c.pages(ctx, strings.Split(b.Read.Path, "/{")[0])
 			if e != nil {
@@ -197,12 +219,31 @@ func (c Client) fetch(ctx context.Context, b Contract, m object) (object, error)
 			return nil, missing
 		}
 	}
+	return c.fetchRoute(ctx, b, m)
+}
+
+// fetchRoute resolves the resource path and reads a collection or an individual object.
+func (c Client) fetchRoute(ctx context.Context, b Contract, m object) (object, error) {
+	kind := b.Type
 	p, e := route(kind, b.Read, m)
 	if e != nil {
 		return nil, e
 	}
 	switch kind {
-	case "spaces", "space_by_path", "contexts", "stacks", "modules", "policies", "repos", "ai_integrations", "aws_integrations", "azure_integrations", "saved_filters", "worker_pools", "vcs_agent_pools", "role_actions":
+	case "spaces",
+		"space_by_path",
+		"contexts",
+		"stacks",
+		"modules",
+		"policies",
+		"repos",
+		"ai_integrations",
+		"aws_integrations",
+		"azure_integrations",
+		"saved_filters",
+		"worker_pools",
+		"vcs_agent_pools",
+		"role_actions":
 		items, e := c.pages(ctx, p)
 		if e != nil {
 			return nil, e
@@ -236,6 +277,11 @@ func (c Client) fetch(ctx context.Context, b Contract, m object) (object, error)
 		}
 		return object{constants.AttrID: kind, key: filtered(items, m)}, nil
 	}
+	return c.fetchObject(ctx, kind, p, m)
+}
+
+// fetchObject decodes an individual response and handles scalar endpoints.
+func (c Client) fetchObject(ctx context.Context, kind, p string, m object) (object, error) {
 	// Version identities address children directly. The parent response does not embed versions.
 	if kind == "version" || kind == "template_version" {
 		if versionID := first(m, "version_id", constants.AttrID); versionID != "" {
@@ -269,20 +315,38 @@ func (c Client) fetch(ctx context.Context, b Contract, m object) (object, error)
 		}
 	}
 	if v == nil {
-		return nil, resterrors.LocalError("expected REST object")
+		return nil, fmt.Errorf("read resource: %w", resterrors.LocalError("expected REST object"))
 	}
+	return projectObject(kind, m, v)
+}
+
+// projectObject selects the requested child and translates nested REST fields.
+func projectObject(kind string, m, v object) (object, error) {
 	switch kind {
 	case "context_attachment", "azure_integration_attachment", "aws_integration_attachment":
-		a, e := one(arr(v["attachedStacks"]), "stackId", first(m, constants.AttrStackID, constants.AttrModuleID))
+		a, e := one(
+			arr(v["attachedStacks"]),
+			"stackId",
+			first(m, constants.AttrStackID, constants.AttrModuleID),
+		)
 		if e != nil {
 			return nil, e
 		}
 		a[constants.AttrAttachmentID] = a[constants.AttrID]
 		return a, nil
-	case "drift_detection", "aws_role", "stack_aws_role", "gcp_service_account", "stack_gcp_service_account", "webhook":
+	case "drift_detection",
+		"aws_role",
+		"stack_aws_role",
+		"gcp_service_account",
+		"stack_gcp_service_account",
+		"webhook":
 		i := obj(v["integrations"])
 		if kind == "webhook" {
-			return one(arr(i["webhooks"]), constants.AttrID, first(m, constants.AttrWebhookID, constants.AttrID))
+			return one(
+				arr(i["webhooks"]),
+				constants.AttrID,
+				first(m, constants.AttrWebhookID, constants.AttrID),
+			)
 		}
 		key := "aws"
 		if strings.Contains(kind, "gcp") {
@@ -323,6 +387,15 @@ func (c Client) fetch(ctx context.Context, b Contract, m object) (object, error)
 			return one(arr(v["versions"]), "versionNumber", n)
 		}
 		return one(arr(v["versions"]), constants.AttrID, first(m, "version_id", constants.AttrID))
+	default:
+		return projectResource(kind, m, v)
+	}
+	return v, nil
+}
+
+// projectResource expands resource-specific settings into Terraform fields.
+func projectResource(kind string, m, v object) (object, error) {
+	switch kind {
 	case "stack_activator":
 		v["enabled"] = v["isDisabled"] == false
 	case "role_attachment":
@@ -394,7 +467,12 @@ func (c Client) Refresh(ctx context.Context, b Contract, m object) (object, erro
 		return nil, err
 	}
 	switch b.Type {
-	case "context_attachment", "policy_attachment", "aws_integration_attachment", "azure_integration_attachment", "stack_dependency", "stack_dependency_reference":
+	case "context_attachment",
+		"policy_attachment",
+		"aws_integration_attachment",
+		"azure_integration_attachment",
+		"stack_dependency",
+		"stack_dependency_reference":
 		if id := str(remote[constants.AttrID]); id != "" {
 			m[constants.AttrID] = id
 		}
