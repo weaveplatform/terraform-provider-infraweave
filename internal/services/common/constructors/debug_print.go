@@ -9,7 +9,14 @@ import (
 	"strings"
 
 	"github.com/hashicorp/terraform-plugin-log/tflog"
+
 	"github.com/weaveplatform/terraform-provider-infraweave/internal/constants"
+)
+
+var (
+	errSerialize = errors.New("could not serialize the REST request for debug logging")
+	errDecode    = errors.New("could not decode the REST request for debug logging")
+	errFormat    = errors.New("could not format the REST request for debug logging")
 )
 
 // DebugLogRESTObject logs the serialized request body after applying JSON tags
@@ -18,17 +25,17 @@ func DebugLogRESTObject(ctx context.Context, message string, body any) error {
 	raw, err := json.Marshal(body)
 	if err != nil {
 		// MarshalJSON errors can contain credentials supplied by the caller.
-		return errors.New("could not serialize the REST request for debug logging")
+		return errSerialize
 	}
 	decoder := json.NewDecoder(bytes.NewReader(raw))
 	decoder.UseNumber()
 	var value any
 	if err := decoder.Decode(&value); err != nil {
-		return errors.New("could not decode the REST request for debug logging")
+		return errDecode
 	}
 	pretty, err := json.MarshalIndent(redact("", value), "", "    ")
 	if err != nil {
-		return errors.New("could not format the REST request for debug logging")
+		return errFormat
 	}
 	tflog.Debug(ctx, message, map[string]any{constants.LogFieldJSON: "\n" + string(pretty)})
 	return nil
@@ -43,10 +50,29 @@ func redact(key string, value any) any {
 	}
 	normalized := strings.ToLower(strings.ReplaceAll(key, "_", ""))
 	switch normalized {
-	case "value", "content", "parameters", "config", "runtimeconfig", "providerconfig", "importstate", "secret", "privatekey", "csr", "apikey", "token", "password", "headers", "environment", "variables", "claimmappings", "oidcclaimmappings":
+	case "value",
+		"content",
+		"parameters",
+		"config",
+		"runtimeconfig",
+		"providerconfig",
+		"importstate",
+		"secret",
+		"privatekey",
+		"csr",
+		"apikey",
+		"token",
+		"password",
+		"headers",
+		"environment",
+		"variables",
+		"claimmappings",
+		"oidcclaimmappings":
 		return masked
 	}
-	if strings.HasSuffix(normalized, "wo") || strings.HasSuffix(normalized, "token") || strings.HasSuffix(normalized, "secret") || strings.HasSuffix(normalized, "password") {
+	if strings.HasSuffix(normalized, "wo") || strings.HasSuffix(normalized, "token") ||
+		strings.HasSuffix(normalized, "secret") ||
+		strings.HasSuffix(normalized, "password") {
 		return masked
 	}
 	switch v := value.(type) {

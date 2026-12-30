@@ -55,6 +55,7 @@ imports=[]
 registry=[]
 lists=[]
 list_imports=[]
+mapper_tests=[]
 for section,kind,iface in [('resources','resource','Resource'),('dataSources','datasource','DataSource')]:
     entries=[]
     for key in catalog[section]:
@@ -71,6 +72,7 @@ for section,kind,iface in [('resources','resource','Resource'),('dataSources','d
             list_imports.append(f'list{title} "{pkg}"')
             lists.append(f'list{title}.New{title}ListResource,')
         if name=='space':continue
+        mapper_tests.append(f'checkNilMapping(t,"{kind}/{name}",{alias}.MapRemoteStateToTerraform)')
         read,*writes=bindings[name]
         label='resource' if kind=='resource' else 'data source'
         service=header+f'''package restV1{title}
@@ -147,10 +149,20 @@ func(r *{cls}) ModifyPlan(ctx context.Context,req resource.ModifyPlanRequest,res
                     end = max(i for i,line in enumerate(lines) if line.startswith(("// API Calls:", "//   - ")))
                     lines[end+1:end+1] = [line+" (read with retry)" for line in reads]
                     docs[action] = "\n".join(lines)+"\n"
-        body+=mappings.emit(folder,header,title,cls,kind,catalog[section][key],fw,mod,docs)
+        body+=mappings.emit(folder,header,title,cls,kind,catalog[section][key],fw,mod,docs,
+                            replacement_only=kind=="resource" and update=="-" and name!="stack_destructor")
         (folder/('crud.go' if kind=='resource' else 'read.go')).write_text(body)
     registry.append(iface+'s: []func()'+kind+'.'+iface+'{\n'+'\n'.join(entries)+'},')
 registry.append("ListResources: listResources(),")
+# Keep every generated mapper in the same contract test as its registration.
+(internal/'provider/state_mapping_test.go').write_text(header+'''package provider
+import(
+"testing"
+'''+ '\n'.join(line for line in imports if not line.endswith('/space"'))+'''
+)
+
+func TestNilRemoteState(t *testing.T) {
+'''+ '\n'.join(mapper_tests)+'\n}\n')
 (internal/'provider/list_resources.go').write_text(header+'''package provider
 import (
 "github.com/hashicorp/terraform-plugin-framework/list"
@@ -177,4 +189,4 @@ func NewInfraweaveProvider(version string)func()provider.Provider{
  }}}
 }
 ''')
-subprocess.run(['gofmt','-w','internal/services','internal/constants','internal/provider/provider_factory.go','internal/provider/list_resources.go'],cwd=base,check=True)
+subprocess.run(['gofmt','-w','internal/services','internal/constants','internal/provider/provider_factory.go','internal/provider/list_resources.go','internal/provider/state_mapping_test.go'],cwd=base,check=True)

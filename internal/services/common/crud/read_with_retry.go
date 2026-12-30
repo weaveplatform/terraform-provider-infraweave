@@ -2,7 +2,6 @@ package crud
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"time"
 
@@ -10,6 +9,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
 	tf "github.com/hashicorp/terraform-plugin-go/tftypes"
 	"github.com/hashicorp/terraform-plugin-log/tflog"
+
 	"github.com/weaveplatform/terraform-provider-infraweave/internal/constants"
 	resterrors "github.com/weaveplatform/terraform-provider-infraweave/internal/services/common/errors/rest"
 )
@@ -23,15 +23,20 @@ type ReadWithRetryOptions struct {
 
 // DefaultReadWithRetryOptions allows one minute for a write to propagate.
 func DefaultReadWithRetryOptions() ReadWithRetryOptions {
-	return ReadWithRetryOptions{MaxRetries: constants.DefaultReadMaxRetries, RetryInterval: constants.DefaultReadRetryInterval}
+	return ReadWithRetryOptions{
+		MaxRetries:    constants.DefaultReadMaxRetries,
+		RetryInterval: constants.DefaultReadRetryInterval,
+	}
 }
 
 type StateContainer interface {
 	SetReadResponse(*resource.ReadResponse)
 }
 
-type CreateResponseContainer struct{ *resource.CreateResponse }
-type UpdateResponseContainer struct{ *resource.UpdateResponse }
+type (
+	CreateResponseContainer struct{ *resource.CreateResponse }
+	UpdateResponseContainer struct{ *resource.UpdateResponse }
+)
 
 // SetReadResponse commits the successful refresh and any warnings after creation.
 func (c *CreateResponseContainer) SetReadResponse(r *resource.ReadResponse) {
@@ -77,13 +82,19 @@ func AttributesMatchPredicate(plan tfsdk.Plan) func(context.Context, tfsdk.State
 
 // ReadWithRetry invokes the resource's Read against the original seed on every attempt.
 // Failed reads, stale replicas and removals never overwrite the write identity.
-func ReadWithRetry(ctx context.Context, read func(context.Context, resource.ReadRequest, *resource.ReadResponse), req resource.ReadRequest, out StateContainer, opts ReadWithRetryOptions) error {
+func ReadWithRetry(
+	ctx context.Context,
+	read func(context.Context, resource.ReadRequest, *resource.ReadResponse),
+	req resource.ReadRequest,
+	out StateContainer,
+	opts ReadWithRetryOptions,
+) error {
 	ctx, cancel := context.WithTimeout(ctx, constants.DefaultReadRetryTimeout)
 	defer cancel()
 	ctx = context.WithValue(ctx, retryOperation{}, opts.Operation)
 	for attempt := 0; ; attempt++ {
 		if err := ctx.Err(); err != nil {
-			return err
+			return fmt.Errorf("retry read: %w", err)
 		}
 		resp := &resource.ReadResponse{State: req.State}
 		if req.Identity != nil {
@@ -92,14 +103,14 @@ func ReadWithRetry(ctx context.Context, read func(context.Context, resource.Read
 		}
 		read(ctx, req, resp)
 		if err := ctx.Err(); err != nil {
-			return err
+			return fmt.Errorf("retry read: %w", err)
 		}
 		reason := "resource is not yet visible"
 		if resp.Diagnostics.HasError() {
 			for _, d := range resp.Diagnostics.Errors() {
 				reason = d.Summary() + ": " + d.Detail()
 				if !resterrors.RetryableRead(d) {
-					return errors.New(reason)
+					return fmt.Errorf("refresh resource: %w", resterrors.LocalError(reason))
 				}
 			}
 		} else if !resp.State.Raw.IsNull() {
@@ -110,12 +121,25 @@ func ReadWithRetry(ctx context.Context, read func(context.Context, resource.Read
 			reason = "read result does not yet match the planned attributes"
 		}
 		if attempt >= opts.MaxRetries {
-			return fmt.Errorf("%s after %d reads: %s", opts.ResourceTypeName, attempt+1, reason)
+			return fmt.Errorf(
+				"%s after %d reads: %w",
+				opts.ResourceTypeName,
+				attempt+1,
+				resterrors.LocalError(reason),
+			)
 		}
-		tflog.Debug(ctx, "Retrying resource read", map[string]any{constants.LogFieldOperation: opts.Operation, constants.LogFieldTypeName: opts.ResourceTypeName, constants.LogFieldAttempt: attempt + 1})
+		tflog.Debug(
+			ctx,
+			"Retrying resource read",
+			map[string]any{
+				constants.LogFieldOperation: opts.Operation,
+				constants.LogFieldTypeName:  opts.ResourceTypeName,
+				constants.LogFieldAttempt:   attempt + 1,
+			},
+		)
 		select {
 		case <-ctx.Done():
-			return ctx.Err()
+			return fmt.Errorf("retry read: %w", ctx.Err())
 		case <-time.After(opts.RetryInterval):
 		}
 	}

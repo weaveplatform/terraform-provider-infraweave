@@ -3,7 +3,7 @@
 import resource_crud
 
 
-def emit(folder, header, title, cls, kind, schema, fw, mod, docs):
+def emit(folder, header, title, cls, kind, schema, fw, mod, docs, replacement_only):
     resource = kind == "resource"
     model = cls + "Model"
     fields = {}
@@ -107,4 +107,4 @@ func(s *{cls}) constructResource(ctx context.Context,data,prior *{model},config 
 """
     (folder/"construct.go").write_text(construct)
 
-    return resource_crud.emit(folder.name, cls, schema, docs)
+    return resource_crud.emit(folder.name, cls, schema, docs, replacement_only)

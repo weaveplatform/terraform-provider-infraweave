@@ -7,6 +7,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-log/tflog"
+
 	"github.com/weaveplatform/terraform-provider-infraweave/internal/constants"
 )
 
@@ -20,30 +21,30 @@ type Operation struct {
 }
 
 // operation creates an isolated logging context for a single provider invocation.
-func operation(ctx context.Context, kind, name, action string) *Operation {
+func operation(ctx context.Context, kind, name, action string) (context.Context, *Operation) {
 	name = constants.ProviderTypePrefix + name
 	ctx = tflog.SetField(ctx, constants.LogFieldOperation, action)
 	ctx = tflog.SetField(ctx, constants.LogFieldKind, kind)
 	ctx = tflog.SetField(ctx, constants.LogFieldTypeName, name)
-	return &Operation{ctx: ctx, action: action, subject: kind + " " + name, kind: kind}
+	return ctx, &Operation{ctx: ctx, action: action, subject: kind + " " + name, kind: kind}
 }
 
 // SkipState records that a nil remote response left the Terraform model unchanged.
 func SkipState(ctx context.Context, kind, name string) {
-	o := operation(ctx, kind, name, constants.LogActionMapState)
-	tflog.Debug(o.ctx, "Skipping state mapping for "+o.subject+" because the remote object is nil")
+	ctx, o := operation(ctx, kind, name, constants.LogActionMapState)
+	tflog.Debug(ctx, "Skipping state mapping for "+o.subject+" because the remote object is nil")
 }
 
 // Start logs the beginning of a lifecycle or mapping operation.
 func Start(ctx context.Context, kind, name, action string) *Operation {
-	o := operation(ctx, kind, name, action)
+	ctx, o := operation(ctx, kind, name, action)
 	switch action {
 	case constants.LogActionConstruct:
-		tflog.Debug(o.ctx, "Constructing REST request for "+o.subject)
+		tflog.Debug(ctx, "Constructing REST request for "+o.subject)
 	case constants.LogActionMapState:
-		tflog.Debug(o.ctx, "Mapping remote state to Terraform state for "+o.subject)
+		tflog.Debug(ctx, "Mapping remote state to Terraform state for "+o.subject)
 	default:
-		tflog.Debug(o.ctx, "Starting "+action+" method for "+o.subject)
+		tflog.Debug(ctx, "Starting "+action+" method for "+o.subject)
 	}
 	return o
 }
@@ -62,7 +63,11 @@ func (o *Operation) Target(id types.String) {
 // Finish is deferred before decoding the request so early failures are covered.
 func (o *Operation) Finish(d *diag.Diagnostics) {
 	if d.HasError() {
-		tflog.Error(o.ctx, o.action+" failed for "+o.subject, map[string]any{constants.LogFieldErrorCount: d.ErrorsCount()})
+		tflog.Error(
+			o.ctx,
+			o.action+" failed for "+o.subject,
+			map[string]any{constants.LogFieldErrorCount: d.ErrorsCount()},
+		)
 		return
 	}
 	switch o.action {

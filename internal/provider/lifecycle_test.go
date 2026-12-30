@@ -4,7 +4,6 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
-	"github.com/hashicorp/terraform-plugin-log/tflogtest"
 	"io"
 	"net/http"
 	"strings"
@@ -17,6 +16,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
 	"github.com/hashicorp/terraform-plugin-go/tfprotov6"
 	tf "github.com/hashicorp/terraform-plugin-go/tftypes"
+	"github.com/hashicorp/terraform-plugin-log/tflogtest"
+
 	"github.com/weaveplatform/infraweave/pkg/sdk"
 )
 
@@ -31,7 +32,10 @@ func TestRegisteredSchemas(t *testing.T) {
 			t.Errorf("%s: %s", d.Summary, d.Detail)
 		}
 	}
-	identities, err := server.GetResourceIdentitySchemas(t.Context(), &tfprotov6.GetResourceIdentitySchemasRequest{})
+	identities, err := server.GetResourceIdentitySchemas(
+		t.Context(),
+		&tfprotov6.GetResourceIdentitySchemasRequest{},
+	)
 	if err != nil || len(identities.Diagnostics) > 0 {
 		t.Fatalf("identity schema error: %v %v", err, identities)
 	}
@@ -92,8 +96,14 @@ func (s *transport) Do(req *http.Request) (*http.Response, error) {
 	if status >= 400 {
 		content = "application/problem+json"
 	}
-	return &http.Response{StatusCode: status, Header: http.Header{"Content-Type": []string{content}}, Body: io.NopCloser(strings.NewReader(expected.response)), Request: req}, nil
+	return &http.Response{
+		StatusCode: status,
+		Header:     http.Header{"Content-Type": []string{content}},
+		Body:       io.NopCloser(strings.NewReader(expected.response)),
+		Request:    req,
+	}, nil
 }
+
 func fixture(t *testing.T, requests ...exchange) *sdk.Client {
 	s := &transport{t, requests}
 	t.Cleanup(func() {
@@ -107,6 +117,7 @@ func fixture(t *testing.T, requests ...exchange) *sdk.Client {
 	}
 	return c
 }
+
 func source(t *testing.T, name string, client *sdk.Client, config string) tf.Value {
 	ctx := t.Context()
 	for _, factory := range NewInfraweaveProvider("test")().DataSources(ctx) {
@@ -116,7 +127,11 @@ func source(t *testing.T, name string, client *sdk.Client, config string) tf.Val
 		if meta.TypeName != "infraweave_"+name {
 			continue
 		}
-		ds.(datasource.DataSourceWithConfigure).Configure(ctx, datasource.ConfigureRequest{ProviderData: client}, &datasource.ConfigureResponse{})
+		ds.(datasource.DataSourceWithConfigure).Configure(
+			ctx,
+			datasource.ConfigureRequest{ProviderData: client},
+			&datasource.ConfigureResponse{},
+		)
 		sch := datasourceSchemas[meta.TypeName]()
 		raw, e := tf.ValueFromJSON([]byte(config), sch.Type().TerraformType(ctx))
 		if e != nil {
@@ -132,6 +147,7 @@ func source(t *testing.T, name string, client *sdk.Client, config string) tf.Val
 	t.Fatal(name)
 	return tf.Value{}
 }
+
 func field(t *testing.T, v tf.Value, name string) tf.Value {
 	t.Helper()
 	var fields map[string]tf.Value
@@ -144,8 +160,21 @@ func field(t *testing.T, v tf.Value, name string) tf.Value {
 	}
 	return value
 }
+
 func TestCollections(t *testing.T) {
-	client := fixture(t, exchange{method: "GET", url: "/contexts", response: `{"items":[{"id":"a"}],"nextCursor":"one two"}`}, exchange{method: "GET", url: "/contexts?cursor=one+two", response: `{"items":[{"id":"b","space":"tenant"}]}`})
+	client := fixture(
+		t,
+		exchange{
+			method:   "GET",
+			url:      "/contexts",
+			response: `{"items":[{"id":"a"}],"nextCursor":"one two"}`,
+		},
+		exchange{
+			method:   "GET",
+			url:      "/contexts?cursor=one+two",
+			response: `{"items":[{"id":"b","space":"tenant"}]}`,
+		},
+	)
 	state := source(t, "contexts", client, "{}")
 	var items []tf.Value
 	if e := field(t, state, "contexts").As(&items); e != nil || len(items) != 2 {
@@ -155,33 +184,70 @@ func TestCollections(t *testing.T) {
 		t.Fatal(items)
 	}
 }
+
 func TestNestedSource(t *testing.T) {
-	client := fixture(t, exchange{method: "GET", url: "/stacks/project/scheduled-run?id=nightly", response: `{"id":"nightly","name":"Nightly"}`})
+	client := fixture(
+		t,
+		exchange{
+			method:   "GET",
+			url:      "/stacks/project/scheduled-run?id=nightly",
+			response: `{"id":"nightly","name":"Nightly"}`,
+		},
+	)
 	state := source(t, "scheduled_run", client, `{"scheduled_run_id":"project/nightly"}`)
 	if !field(t, state, "stack_id").Equal(tf.NewValue(tf.String, "project")) {
 		t.Fatal(state)
 	}
 }
+
 func TestRoleLifecycle(t *testing.T) {
 	var output bytes.Buffer
 	ctx := tflogtest.RootLogger(t.Context(), &output)
-	client := fixture(t,
-		exchange{method: "POST", url: "/roles", status: 201, response: `{"id":"role1","slug":"stale"}`, check: func(body map[string]any) {
-			if body["name"] != "Reader" || len(body["actions"].([]any)) != 1 {
-				t.Fatal(body)
-			}
-		}},
-		exchange{method: "GET", url: "/roles/role1", status: 404, response: `{"type":"urn:infraweave:problem:not-found","status":404,"title":"Not Found"}`},
-		exchange{method: "GET", url: "/roles/role1", response: `{"id":"role1","name":"Reader","slug":"reader"}`},
+	client := fixture(
+		t,
+		exchange{
+			method:   "POST",
+			url:      "/roles",
+			status:   201,
+			response: `{"id":"role1","slug":"stale"}`,
+			check: func(body map[string]any) {
+				if body["name"] != "Reader" || len(body["actions"].([]any)) != 1 {
+					t.Fatal(body)
+				}
+			},
+		},
+		exchange{
+			method:   "GET",
+			url:      "/roles/role1",
+			status:   404,
+			response: `{"type":"urn:infraweave:problem:not-found","status":404,"title":"Not Found"}`,
+		},
+		exchange{
+			method:   "GET",
+			url:      "/roles/role1",
+			response: `{"id":"role1","name":"Reader","slug":"reader"}`,
+		},
 		exchange{method: "GET", url: "/roles/role1", response: `{"id":"role1","name":"Drift"}`},
-		exchange{method: "PUT", url: "/roles/role1", response: `{"id":"role1","name":"Reader","slug":"reader"}`},
+		exchange{
+			method:   "PUT",
+			url:      "/roles/role1",
+			response: `{"id":"role1","name":"Reader","slug":"reader"}`,
+		},
 		exchange{method: "GET", url: "/roles/role1", response: `{"id":"role1","name":"Drift"}`},
-		exchange{method: "GET", url: "/roles/role1", response: `{"id":"role1","name":"Reader","slug":"reader"}`},
+		exchange{
+			method:   "GET",
+			url:      "/roles/role1",
+			response: `{"id":"role1","name":"Reader","slug":"reader"}`,
+		},
 		exchange{method: "GET", url: "/roles/role1", status: 404, response: `{}`},
-		exchange{method: "DELETE", url: "/roles/role1", response: `{"id":"role1"}`})
+		exchange{method: "DELETE", url: "/roles/role1", response: `{"id":"role1"}`},
+	)
 	r := configuredResource(t, ctx, "infraweave_role", client)
 	sch := resourceSchemas["infraweave_role"]()
-	raw, e := tf.ValueFromJSON([]byte(`{"name":"Reader","actions":["STACK_READ"]}`), sch.Type().TerraformType(ctx))
+	raw, e := tf.ValueFromJSON(
+		[]byte(`{"name":"Reader","actions":["STACK_READ"]}`),
+		sch.Type().TerraformType(ctx),
+	)
 	if e != nil {
 		t.Fatal(e)
 	}
@@ -196,7 +262,8 @@ func TestRoleLifecycle(t *testing.T) {
 	}
 	read := resource.ReadResponse{State: create.State}
 	r.Read(ctx, resource.ReadRequest{State: create.State}, &read)
-	if read.Diagnostics.HasError() || !field(t, read.State.Raw, "name").Equal(tf.NewValue(tf.String, "Drift")) {
+	if read.Diagnostics.HasError() ||
+		!field(t, read.State.Raw, "name").Equal(tf.NewValue(tf.String, "Drift")) {
 		t.Fatal(read.Diagnostics, read.State.Raw)
 	}
 	update := resource.UpdateResponse{State: read.State}
@@ -217,7 +284,8 @@ func TestRoleLifecycle(t *testing.T) {
 	if del.Diagnostics.HasError() {
 		t.Fatal(del.Diagnostics)
 	}
-	if strings.Contains(output.String(), "STACK_READ") || strings.Contains(output.String(), "Drift") {
+	if strings.Contains(output.String(), "STACK_READ") ||
+		strings.Contains(output.String(), "Drift") {
 		t.Fatal("request or response value logged")
 	}
 	events, err := tflogtest.MultilineJSONDecode(&output)
@@ -262,7 +330,9 @@ func TestRoleLifecycle(t *testing.T) {
 		switch event["@message"] {
 		case "Final JSON to be sent to Infraweave REST API for resource infraweave_role":
 			payload, _ := event["json"].(string)
-			if event["@level"] != "debug" || event["operation"] != "Construct" || event["type_name"] != "infraweave_role" || !json.Valid([]byte(payload)) {
+			if event["@level"] != "debug" || event["operation"] != "Construct" ||
+				event["type_name"] != "infraweave_role" ||
+				!json.Valid([]byte(payload)) {
 				t.Fatal("invalid request debug event")
 			}
 			payloads++
@@ -277,7 +347,8 @@ func TestRoleLifecycle(t *testing.T) {
 		}
 		message, _ := event["@message"].(string)
 		if level, ok := want[message]; ok {
-			if event["@level"] != level || event["id"] != "role1" || event["type_name"] != "infraweave_role" {
+			if event["@level"] != level || event["id"] != "role1" ||
+				event["type_name"] != "infraweave_role" {
 				t.Errorf("wrong lifecycle fields: %v", event)
 			}
 			delete(want, message)
@@ -295,15 +366,24 @@ func TestRoleLifecycle(t *testing.T) {
 	if len(want) > 0 {
 		t.Errorf("missing log entries: %v", want)
 	}
-
 }
-func configuredResource(t *testing.T, ctx context.Context, name string, c *sdk.Client) resource.Resource {
+
+func configuredResource(
+	t *testing.T,
+	ctx context.Context,
+	name string,
+	c *sdk.Client,
+) resource.Resource {
 	for _, f := range NewInfraweaveProvider("test")().Resources(ctx) {
 		r := f()
 		var meta resource.MetadataResponse
 		r.Metadata(ctx, resource.MetadataRequest{ProviderTypeName: "infraweave"}, &meta)
 		if meta.TypeName == name {
-			r.(resource.ResourceWithConfigure).Configure(ctx, resource.ConfigureRequest{ProviderData: c}, &resource.ConfigureResponse{})
+			r.(resource.ResourceWithConfigure).Configure(
+				ctx,
+				resource.ConfigureRequest{ProviderData: c},
+				&resource.ConfigureResponse{},
+			)
 			return r
 		}
 	}
@@ -321,10 +401,20 @@ type deny struct {
 
 func (d *deny) Do(req *http.Request) (*http.Response, error) {
 	d.calls++
-	if (req.Method != "GET") != d.write || !strings.HasPrefix(req.URL.Path, "/api/v1/") || strings.ContainsAny(req.URL.Path, "{}") {
+	if (req.Method != "GET") != d.write || !strings.HasPrefix(req.URL.Path, "/api/v1/") ||
+		strings.ContainsAny(req.URL.Path, "{}") {
 		d.t.Errorf("unexpected read: %s %s", req.Method, req.URL)
 	}
-	return &http.Response{StatusCode: 403, Header: http.Header{"Content-Type": []string{"application/problem+json"}}, Body: io.NopCloser(strings.NewReader(`{"status":403,"title":"denied","type":"urn:infraweave:problem:forbidden"}`)), Request: req}, nil
+	return &http.Response{
+		StatusCode: 403,
+		Header:     http.Header{"Content-Type": []string{"application/problem+json"}},
+		Body: io.NopCloser(
+			strings.NewReader(
+				`{"status":403,"title":"denied","type":"urn:infraweave:problem:forbidden"}`,
+			),
+		),
+		Request: req,
+	}, nil
 }
 
 func readInputs(t *testing.T, typ tf.Type) tf.Value {
@@ -333,7 +423,9 @@ func readInputs(t *testing.T, typ tf.Type) tf.Value {
 		if !fieldType.Is(tf.String) {
 			continue
 		}
-		if strings.HasSuffix(key, "_id") || key == "name" || key == "relative_path" || key == "csr" || key == "path" {
+		if strings.HasSuffix(key, "_id") || key == "name" || key == "relative_path" ||
+			key == "csr" ||
+			key == "path" {
 			input[key] = "test"
 		}
 		if strings.HasPrefix(key, "scheduled_") {
@@ -365,9 +457,11 @@ func readInputs(t *testing.T, typ tf.Type) tf.Value {
 	}
 	return raw
 }
+
 func assertRESTDenial(t *testing.T, d diag.Diagnostics, operation string) {
 	t.Helper()
-	if !d.HasError() || d.Errors()[0].Summary() != "Infraweave "+operation+" failed" || !strings.Contains(d.Errors()[0].Detail(), "HTTP 403") {
+	if !d.HasError() || d.Errors()[0].Summary() != "Infraweave "+operation+" failed" ||
+		!strings.Contains(d.Errors()[0].Detail(), "HTTP 403") {
 		t.Errorf("expected a %s permission diagnostic, got %v", operation, d)
 	}
 }
@@ -383,20 +477,38 @@ func TestReadDenials(t *testing.T) {
 		r.Metadata(ctx, resource.MetadataRequest{ProviderTypeName: "infraweave"}, &meta)
 		t.Run("resource/"+meta.TypeName, func(t *testing.T) {
 			tr := &deny{t: t}
-			c, e := sdk.New("https://test.invalid", sdk.WithToken("fixture"), sdk.WithHTTPClient(tr))
+			c, e := sdk.New(
+				"https://test.invalid",
+				sdk.WithToken("fixture"),
+				sdk.WithHTTPClient(tr),
+			)
 			if e != nil {
 				t.Fatal(e)
 			}
-			r.(resource.ResourceWithConfigure).Configure(ctx, resource.ConfigureRequest{ProviderData: c}, &resource.ConfigureResponse{})
+			r.(resource.ResourceWithConfigure).Configure(
+				ctx,
+				resource.ConfigureRequest{ProviderData: c},
+				&resource.ConfigureResponse{},
+			)
 			s := resourceSchemas[meta.TypeName]()
 			state := tfsdk.State{Raw: readInputs(t, s.Type().TerraformType(ctx)), Schema: s}
 			var identitySchema resource.IdentitySchemaResponse
-			r.(resource.ResourceWithIdentity).IdentitySchema(ctx, resource.IdentitySchemaRequest{}, &identitySchema)
-			identity := &tfsdk.ResourceIdentity{Schema: identitySchema.IdentitySchema, Raw: tf.NewValue(identitySchema.IdentitySchema.Type().TerraformType(ctx), nil)}
+			r.(resource.ResourceWithIdentity).IdentitySchema(
+				ctx,
+				resource.IdentitySchemaRequest{},
+				&identitySchema,
+			)
+			identity := &tfsdk.ResourceIdentity{
+				Schema: identitySchema.IdentitySchema,
+				Raw:    tf.NewValue(identitySchema.IdentitySchema.Type().TerraformType(ctx), nil),
+			}
 			response := resource.ReadResponse{State: state, Identity: identity}
 			r.Read(ctx, resource.ReadRequest{State: state}, &response)
 			if identity.Raw.IsNull() {
-				t.Fatalf("Read did not publish identity before the denied request: %v", response.Diagnostics)
+				t.Fatalf(
+					"Read did not publish identity before the denied request: %v",
+					response.Diagnostics,
+				)
 			}
 			for key := range identity.Schema.GetAttributes() {
 				if !field(t, identity.Raw, key).Equal(field(t, state.Raw, key)) {
@@ -404,7 +516,8 @@ func TestReadDenials(t *testing.T) {
 				}
 			}
 			assertRESTDenial(t, response.Diagnostics, "Read")
-			if tr.calls != 1 || !response.Diagnostics.HasError() || !response.State.Raw.Equal(state.Raw) {
+			if tr.calls != 1 || !response.Diagnostics.HasError() ||
+				!response.State.Raw.Equal(state.Raw) {
 				t.Errorf("calls %d, diagnostics %v", tr.calls, response.Diagnostics)
 			}
 		})
@@ -415,13 +528,23 @@ func TestReadDenials(t *testing.T) {
 		ds.Metadata(ctx, datasource.MetadataRequest{ProviderTypeName: "infraweave"}, &meta)
 		t.Run("data/"+meta.TypeName, func(t *testing.T) {
 			tr := &deny{t: t}
-			c, e := sdk.New("https://test.invalid", sdk.WithToken("fixture"), sdk.WithHTTPClient(tr))
+			c, e := sdk.New(
+				"https://test.invalid",
+				sdk.WithToken("fixture"),
+				sdk.WithHTTPClient(tr),
+			)
 			if e != nil {
 				t.Fatal(e)
 			}
-			ds.(datasource.DataSourceWithConfigure).Configure(ctx, datasource.ConfigureRequest{ProviderData: c}, &datasource.ConfigureResponse{})
+			ds.(datasource.DataSourceWithConfigure).Configure(
+				ctx,
+				datasource.ConfigureRequest{ProviderData: c},
+				&datasource.ConfigureResponse{},
+			)
 			s := datasourceSchemas[meta.TypeName]()
-			q := datasource.ReadRequest{Config: tfsdk.Config{Raw: readInputs(t, s.Type().TerraformType(ctx)), Schema: s}}
+			q := datasource.ReadRequest{
+				Config: tfsdk.Config{Raw: readInputs(t, s.Type().TerraformType(ctx)), Schema: s},
+			}
 			response := datasource.ReadResponse{State: tfsdk.State{Schema: s}}
 			ds.Read(ctx, q, &response)
 			if tr.calls != 1 || !response.Diagnostics.HasError() {
@@ -440,11 +563,19 @@ func TestWriteDenials(t *testing.T) {
 		name := meta.TypeName
 		t.Run(name, func(t *testing.T) {
 			tr := &deny{t: t, write: true}
-			client, e := sdk.New("https://test.invalid", sdk.WithToken("fixture"), sdk.WithHTTPClient(tr))
+			client, e := sdk.New(
+				"https://test.invalid",
+				sdk.WithToken("fixture"),
+				sdk.WithHTTPClient(tr),
+			)
 			if e != nil {
 				t.Fatal(e)
 			}
-			r.(resource.ResourceWithConfigure).Configure(ctx, resource.ConfigureRequest{ProviderData: client}, &resource.ConfigureResponse{})
+			r.(resource.ResourceWithConfigure).Configure(
+				ctx,
+				resource.ConfigureRequest{ProviderData: client},
+				&resource.ConfigureResponse{},
+			)
 			s := resourceSchemas[name]()
 			raw := readInputs(t, s.Type().TerraformType(ctx))
 			state := tfsdk.State{Schema: s, Raw: raw}
@@ -459,7 +590,16 @@ func TestWriteDenials(t *testing.T) {
 			}
 			tr.calls = 0
 			switch name {
-			case "infraweave_stack_destructor", "infraweave_azure_integration_consent", "infraweave_plugin", "infraweave_plugin_template", "infraweave_policy_attachment", "infraweave_role_attachment", "infraweave_run", "infraweave_task", "infraweave_version", "infraweave_worker_pool_recycle":
+			case "infraweave_stack_destructor",
+				"infraweave_azure_integration_consent",
+				"infraweave_plugin",
+				"infraweave_plugin_template",
+				"infraweave_policy_attachment",
+				"infraweave_role_attachment",
+				"infraweave_run",
+				"infraweave_task",
+				"infraweave_version",
+				"infraweave_worker_pool_recycle":
 			default:
 				resp := resource.UpdateResponse{State: state}
 				r.Update(ctx, resource.UpdateRequest{Plan: plan, State: state}, &resp)
@@ -470,7 +610,11 @@ func TestWriteDenials(t *testing.T) {
 			}
 			tr.calls = 0
 			switch name {
-			case "infraweave_run", "infraweave_task", "infraweave_stack_activator", "infraweave_version", "infraweave_worker_pool_recycle":
+			case "infraweave_run",
+				"infraweave_task",
+				"infraweave_stack_activator",
+				"infraweave_version",
+				"infraweave_worker_pool_recycle":
 				return
 			}
 			resp := resource.DeleteResponse{State: state}
@@ -487,10 +631,27 @@ func TestAPIKeyPostCreateRead(t *testing.T) {
 	for _, status := range []int{200, 403} {
 		t.Run(http.StatusText(status), func(t *testing.T) {
 			ctx := t.Context()
-			client := fixture(t,
-				exchange{method: "POST", url: "/api-keys", status: 201, response: `{"id":"key1","secret":"once"}`},
-				exchange{method: "GET", url: "/api-keys/key1", status: status, response: `{"id":"key1","name":"ci"}`},
-				exchange{method: "GET", url: "/api-keys/key1", status: 404, response: `{"status":404,"title":"Missing","type":"urn:infraweave:problem:not-found"}`})
+			client := fixture(
+				t,
+				exchange{
+					method:   "POST",
+					url:      "/api-keys",
+					status:   201,
+					response: `{"id":"key1","secret":"once"}`,
+				},
+				exchange{
+					method:   "GET",
+					url:      "/api-keys/key1",
+					status:   status,
+					response: `{"id":"key1","name":"ci"}`,
+				},
+				exchange{
+					method:   "GET",
+					url:      "/api-keys/key1",
+					status:   404,
+					response: `{"status":404,"title":"Missing","type":"urn:infraweave:problem:not-found"}`,
+				},
+			)
 			r := configuredResource(t, ctx, "infraweave_api_key", client)
 			sch := resourceSchemas["infraweave_api_key"]()
 			raw, err := tf.ValueFromJSON([]byte(`{"name":"ci"}`), sch.Type().TerraformType(ctx))
@@ -499,13 +660,15 @@ func TestAPIKeyPostCreateRead(t *testing.T) {
 			}
 			create := resource.CreateResponse{State: tfsdk.State{Schema: sch}}
 			r.Create(ctx, resource.CreateRequest{Plan: tfsdk.Plan{Schema: sch, Raw: raw}}, &create)
-			if status == 403 && (!create.Diagnostics.HasError() || !strings.Contains(create.Diagnostics.Errors()[0].Detail(), "API_KEY_READ")) {
+			if status == 403 &&
+				(!create.Diagnostics.HasError() || !strings.Contains(create.Diagnostics.Errors()[0].Detail(), "API_KEY_READ")) {
 				t.Fatal("post-create read must use read permissions", create.Diagnostics)
 			}
 			if create.Diagnostics.HasError() != (status == 403) {
 				t.Fatal(create.Diagnostics)
 			}
-			if !field(t, create.State.Raw, "id").Equal(tf.NewValue(tf.String, "key1")) || !field(t, create.State.Raw, "secret").Equal(tf.NewValue(tf.String, "once")) {
+			if !field(t, create.State.Raw, "id").Equal(tf.NewValue(tf.String, "key1")) ||
+				!field(t, create.State.Raw, "secret").Equal(tf.NewValue(tf.String, "once")) {
 				t.Fatal("lost identity or one-time secret")
 			}
 			read := resource.ReadResponse{State: create.State}

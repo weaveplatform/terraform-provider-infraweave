@@ -5,10 +5,10 @@ import (
 	"fmt"
 
 	"github.com/hashicorp/terraform-plugin-framework/path"
-	"github.com/hashicorp/terraform-plugin-log/tflog"
-
 	f "github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/identityschema"
+	"github.com/hashicorp/terraform-plugin-log/tflog"
+
 	"github.com/weaveplatform/infraweave/pkg/sdk"
 	"github.com/weaveplatform/terraform-provider-infraweave/internal/constants"
 )
@@ -52,12 +52,22 @@ func (s *SpaceResource) Configure(_ context.Context, q f.ConfigureRequest, r *f.
 }
 
 // ImportState seeds the space ID for the first refresh.
-func (r *SpaceResource) ImportState(ctx context.Context, req f.ImportStateRequest, resp *f.ImportStateResponse) {
+func (r *SpaceResource) ImportState(
+	ctx context.Context,
+	req f.ImportStateRequest,
+	resp *f.ImportStateResponse,
+) {
 	ctx = tflog.SetField(ctx, constants.LogFieldTypeName, ResourceName)
 	ctx = tflog.SetField(ctx, constants.LogFieldKind, constants.LogKindResource)
 	ctx = tflog.SetField(ctx, constants.LogFieldOperation, constants.TfOperationImportState)
 	tflog.Debug(ctx, fmt.Sprintf("Starting ImportState method for: %s", ResourceName))
-	f.ImportStatePassthroughWithIdentity(ctx, path.Root(constants.AttrID), path.Root(constants.AttrID), req, resp)
+	f.ImportStatePassthroughWithIdentity(
+		ctx,
+		path.Root(constants.AttrID),
+		path.Root(constants.AttrID),
+		req,
+		resp,
+	)
 	if resp.Diagnostics.HasError() {
 		return
 	}
@@ -65,7 +75,11 @@ func (r *SpaceResource) ImportState(ctx context.Context, req f.ImportStateReques
 }
 
 // IdentitySchema defines the identity used by list queries and identity imports.
-func (s *SpaceResource) IdentitySchema(_ context.Context, _ f.IdentitySchemaRequest, r *f.IdentitySchemaResponse) {
+func (s *SpaceResource) IdentitySchema(
+	_ context.Context,
+	_ f.IdentitySchemaRequest,
+	r *f.IdentitySchemaResponse,
+) {
 	r.IdentitySchema = identityschema.Schema{Attributes: map[string]identityschema.Attribute{
 		constants.AttrID: identityschema.StringAttribute{RequiredForImport: true},
 	}}

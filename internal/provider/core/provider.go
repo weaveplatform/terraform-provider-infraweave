@@ -12,6 +12,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/provider/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/types"
+
 	"github.com/weaveplatform/infraweave/pkg/sdk"
 	"github.com/weaveplatform/terraform-provider-infraweave/internal/constants"
 )
@@ -34,7 +35,11 @@ type InfraweaveProvider struct {
 }
 
 // Metadata reports the provider name and build version.
-func (p *InfraweaveProvider) Metadata(_ context.Context, _ provider.MetadataRequest, r *provider.MetadataResponse) {
+func (p *InfraweaveProvider) Metadata(
+	_ context.Context,
+	_ provider.MetadataRequest,
+	r *provider.MetadataResponse,
+) {
 	r.TypeName = constants.ProviderName
 	r.Version = p.Version
 }
@@ -50,15 +55,26 @@ func (p *InfraweaveProvider) DataSources(context.Context) []func() datasource.Da
 }
 
 // Schema defines the endpoint and credential attributes for the provider.
-func (p *InfraweaveProvider) Schema(_ context.Context, _ provider.SchemaRequest, r *provider.SchemaResponse) {
+func (p *InfraweaveProvider) Schema(
+	_ context.Context,
+	_ provider.SchemaRequest,
+	r *provider.SchemaResponse,
+) {
 	r.Schema.Attributes = map[string]schema.Attribute{}
 	for _, k := range []string{"api_key_endpoint", "api_key_id", "api_key_secret", "api_token"} {
-		r.Schema.Attributes[k] = schema.StringAttribute{Optional: true, Sensitive: k == "api_key_secret" || k == "api_token"}
+		r.Schema.Attributes[k] = schema.StringAttribute{
+			Optional:  true,
+			Sensitive: k == "api_key_secret" || k == "api_token",
+		}
 	}
 }
 
 // Configure resolves configuration and environment variables, validates the endpoint and credentials, and shares one SDK client with both registries.
-func (p *InfraweaveProvider) Configure(ctx context.Context, q provider.ConfigureRequest, r *provider.ConfigureResponse) {
+func (p *InfraweaveProvider) Configure(
+	ctx context.Context,
+	q provider.ConfigureRequest,
+	r *provider.ConfigureResponse,
+) {
 	var cfg struct {
 		Endpoint types.String `tfsdk:"api_key_endpoint"`
 		ID       types.String `tfsdk:"api_key_id"`
@@ -84,10 +100,20 @@ func (p *InfraweaveProvider) Configure(ctx context.Context, q provider.Configure
 		}
 		return ""
 	}
-	base := resolve(cfg.Endpoint, constants.EnvAPIEndpoint, constants.EnvTerraformEndpoint, constants.EnvCTLEndpoint)
+	base := resolve(
+		cfg.Endpoint,
+		constants.EnvAPIEndpoint,
+		constants.EnvTerraformEndpoint,
+		constants.EnvCTLEndpoint,
+	)
 	u, e := url.Parse(strings.TrimSuffix(strings.TrimSuffix(base, "/"), sdk.APIPrefix))
-	if e != nil || u.Hostname() == "" || u.User != nil || u.Path != "" || u.RawQuery != "" || u.Fragment != "" || (u.Scheme != "https" && u.Scheme != "http") {
-		r.Diagnostics.AddError("Invalid API endpoint", "Provide an HTTP or HTTPS origin, optionally ending in /api/v1.")
+	if e != nil || u.Hostname() == "" || u.User != nil || u.Path != "" || u.RawQuery != "" ||
+		u.Fragment != "" ||
+		(u.Scheme != "https" && u.Scheme != "http") {
+		r.Diagnostics.AddError(
+			"Invalid API endpoint",
+			"Provide an HTTP or HTTPS origin, optionally ending in /api/v1.",
+		)
 		return
 	}
 	token := resolve(cfg.Token, constants.EnvAPIToken, constants.EnvCTLToken)

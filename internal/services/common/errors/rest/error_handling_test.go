@@ -9,6 +9,7 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-log/tflogtest"
+
 	"github.com/weaveplatform/infraweave/pkg/sdk"
 	"github.com/weaveplatform/terraform-provider-infraweave/internal/constants"
 )
@@ -25,13 +26,18 @@ func TestPermissionDiagnostics(t *testing.T) {
 			var logs bytes.Buffer
 			ctx := tflogtest.RootLogger(t.Context(), &logs)
 			resp := &resource.UpdateResponse{}
-			err := ForRequest(StatusError(http.StatusForbidden), http.MethodPost, tc.target+"?secret=private")
+			err := ForRequest(
+				StatusError(http.StatusForbidden),
+				http.MethodPost,
+				tc.target+"?secret=private",
+			)
 			HandleRESTError(ctx, err, resp, constants.TfOperationUpdate, []string{"STACK_ENABLE"})
 			if !resp.Diagnostics.HasError() {
 				t.Fatal("expected a permission error")
 			}
 			detail := resp.Diagnostics.Errors()[0].Detail()
-			if !strings.Contains(detail, tc.want) || strings.Contains(logs.String()+detail, "private") {
+			if !strings.Contains(detail, tc.want) ||
+				strings.Contains(logs.String()+detail, "private") {
 				t.Fatal("wrong permission or leaked request data")
 			}
 		})
@@ -44,8 +50,12 @@ func TestDeleteMissing(t *testing.T) {
 		err    error
 		failed bool
 	}{
-		{missing, false}, {ErrNotFound, false}, {Dependency(missing), true}, {StatusError(404), true},
-		{&sdk.HTTPError{Status: 404}, true}, {StatusError(403), true},
+		{missing, false},
+		{ErrNotFound, false},
+		{Dependency(missing), true},
+		{StatusError(404), true},
+		{&sdk.HTTPError{Status: 404}, true},
+		{StatusError(403), true},
 	} {
 		var resp resource.DeleteResponse
 		HandleRESTError(t.Context(), tc.err, &resp, constants.TfOperationDelete, nil)
@@ -63,8 +73,15 @@ func TestSafeErrorDetails(t *testing.T) {
 	} {
 		var logs bytes.Buffer
 		var resp resource.CreateResponse
-		HandleRESTError(tflogtest.RootLogger(t.Context(), &logs), err, &resp, constants.TfOperationCreate, nil)
-		if !resp.Diagnostics.HasError() || strings.Contains(resp.Diagnostics.Errors()[0].Detail()+logs.String(), "private") {
+		HandleRESTError(
+			tflogtest.RootLogger(t.Context(), &logs),
+			err,
+			&resp,
+			constants.TfOperationCreate,
+			nil,
+		)
+		if !resp.Diagnostics.HasError() ||
+			strings.Contains(resp.Diagnostics.Errors()[0].Detail()+logs.String(), "private") {
 			t.Fatal("expected a sanitized failure")
 		}
 	}

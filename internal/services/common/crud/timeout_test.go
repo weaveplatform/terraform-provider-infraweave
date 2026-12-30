@@ -33,7 +33,12 @@ func TestHandleTimeout(t *testing.T) {
 			{types.ObjectUnknown(attrs), 0},
 		} {
 			var d diag.Diagnostics
-			ctx, cancel := HandleTimeout(t.Context(), TimeoutAttribute(tt.value, "create"), time.Minute, &d)
+			ctx, cancel := HandleTimeout(
+				t.Context(),
+				TimeoutAttribute(tt.value, "create"),
+				time.Minute,
+				&d,
+			)
 			if tt.want == 0 {
 				if cancel != nil || !d.HasError() {
 					t.Fatal("invalid timeout accepted", tt.value)
@@ -70,7 +75,14 @@ func TestRunWaitDeadline(t *testing.T) {
 		if err := c.waitRun(operation, "run", wait); err != nil {
 			t.Fatal(err)
 		}
-		if err := c.waitRun(operation, "run", object{"wait": []any{object{}}}); !errors.Is(err, context.DeadlineExceeded) {
+		if err := c.waitRun(
+			operation,
+			"run",
+			object{"wait": []any{object{}}},
+		); !errors.Is(
+			err,
+			context.DeadlineExceeded,
+		) {
 			t.Fatalf("expected operation timeout: %v", err)
 		}
 	})

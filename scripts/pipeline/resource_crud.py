@@ -50,7 +50,7 @@ func(r *{cls}) ImportState(ctx context.Context,req f.ImportStateRequest,resp *f.
 """
 
 
-def emit(name, cls, schema, docs):
+def emit(name, cls, schema, docs, replacement_only):
     model = cls + "Model"
     timeouts = schema.get("blockTypes", {}).get("timeouts", {}).get("block", {}).get("attributes", {})
 
@@ -100,7 +100,15 @@ def emit(name, cls, schema, docs):
         text += f""" if resp.Diagnostics.HasError(){{return}}
 
  {timeout(action,source)}
-
+"""
+        if not create and replacement_only:
+            # ModifyPlan normally requests replacement. A direct Update RPC must
+            # never write or refresh a resource without an update route.
+            return text + """
+ resp.Diagnostics.AddError("Replacement required","This resource has no update operation.")
+}
+"""
+        text += f"""
  requestBody:=r.constructResource(ctx,&{source},{prior},req.Config,&resp.Diagnostics)
  if resp.Diagnostics.HasError(){{return}}
 

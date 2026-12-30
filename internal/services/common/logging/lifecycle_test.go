@@ -56,12 +56,14 @@ func TestMappingOutcomes(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(events) != 5 || events[0]["operation"] != "MapState" || !strings.Contains(events[0]["@message"].(string), "Skipping") {
+	if len(events) != 5 || events[0]["operation"] != "MapState" ||
+		!strings.Contains(events[0]["@message"].(string), "Skipping") {
 		t.Fatalf("unexpected events %v", events)
 	}
 	for i, action := range []string{"Construct", "MapState"} {
 		e := events[2+i*2]
-		if e["operation"] != action || e["@level"] != "error" || e["type_name"] != "infraweave_environment_variable" {
+		if e["operation"] != action || e["@level"] != "error" ||
+			e["type_name"] != "infraweave_environment_variable" {
 			t.Fatalf("unexpected event %v", e)
 		}
 	}

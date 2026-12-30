@@ -4,6 +4,7 @@ import (
 	"context"
 
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
+
 	"github.com/weaveplatform/infraweave/pkg/sdk"
 	"github.com/weaveplatform/terraform-provider-infraweave/internal/constants"
 	"github.com/weaveplatform/terraform-provider-infraweave/internal/services/common/logging"
@@ -18,8 +19,17 @@ import (
 //   - GET /api/v1/spaces (when resolving the top space)
 //
 // Reference: https://github.com/weaveplatform/infraweave/blob/4afb6844b4c9/api/api.openapi.yaml#L17653
-func (s *SpaceDataSource) Read(ctx context.Context, q datasource.ReadRequest, r *datasource.ReadResponse) {
-	log := logging.Start(ctx, constants.LogKindDataSource, constants.ServiceSpace, constants.TfOperationRead)
+func (s *SpaceDataSource) Read(
+	ctx context.Context,
+	q datasource.ReadRequest,
+	r *datasource.ReadResponse,
+) {
+	log := logging.Start(
+		ctx,
+		constants.LogKindDataSource,
+		constants.ServiceSpace,
+		constants.TfOperationRead,
+	)
 	defer log.Finish(&r.Diagnostics)
 	var m SpaceDataSourceModel
 	r.Diagnostics.Append(q.Config.Get(ctx, &m)...)

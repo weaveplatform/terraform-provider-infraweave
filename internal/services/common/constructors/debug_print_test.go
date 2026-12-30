@@ -44,7 +44,9 @@ func TestDebugLogRESTObject(t *testing.T) {
 	}
 	event := events[0]
 	payload, _ := event["json"].(string)
-	if event["@level"] != "debug" || event["@message"] != "final request" || !json.Valid([]byte(payload)) || strings.Contains(payload, "omitted") {
+	if event["@level"] != "debug" || event["@message"] != "final request" ||
+		!json.Valid([]byte(payload)) ||
+		strings.Contains(payload, "omitted") {
 		t.Fatal("unexpected debug event")
 	}
 	for _, part := range []string{`"input": {`, `"type": "ENVIRONMENT_VARIABLE"`, `"value": "[REDACTED]"`, `"writeOnly": true`, `"priority": 9007199254740993`, `"unset": null`} {
@@ -60,7 +62,11 @@ func (brokenPayload) MarshalJSON() ([]byte, error) { return nil, errors.New("sen
 
 func TestDebugLogRESTObjectMarshalError(t *testing.T) {
 	var buf bytes.Buffer
-	err := DebugLogRESTObject(tflogtest.RootLogger(t.Context(), &buf), "final request", brokenPayload{})
+	err := DebugLogRESTObject(
+		tflogtest.RootLogger(t.Context(), &buf),
+		"final request",
+		brokenPayload{},
+	)
 	if err == nil || strings.Contains(err.Error(), "sensitive") || buf.Len() != 0 {
 		t.Fatal("expected a sanitized error without a debug event")
 	}

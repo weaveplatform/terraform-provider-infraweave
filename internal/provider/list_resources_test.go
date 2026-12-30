@@ -1,12 +1,13 @@
 package provider
 
 import (
+	"testing"
+
 	"github.com/hashicorp/terraform-plugin-framework/list"
 	"github.com/hashicorp/terraform-plugin-framework/provider"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
 	tf "github.com/hashicorp/terraform-plugin-go/tftypes"
-	"testing"
 )
 
 // TestListIdentityImport exercises discovery, identity import and the managed Read path.
@@ -56,7 +57,11 @@ func TestListIdentityImport(t *testing.T) {
 			name := "infraweave_" + tt.name
 			managed := configuredResource(t, ctx, name, client)
 			var identity resource.IdentitySchemaResponse
-			managed.(resource.ResourceWithIdentity).IdentitySchema(ctx, resource.IdentitySchemaRequest{}, &identity)
+			managed.(resource.ResourceWithIdentity).IdentitySchema(
+				ctx,
+				resource.IdentitySchemaRequest{},
+				&identity,
+			)
 			p := NewInfraweaveProvider("test")().(provider.ProviderWithListResources)
 			for _, factory := range p.ListResources(ctx) {
 				l := factory()
@@ -67,13 +72,30 @@ func TestListIdentityImport(t *testing.T) {
 				}
 				var schema list.ListResourceSchemaResponse
 				l.ListResourceConfigSchema(ctx, list.ListResourceSchemaRequest{}, &schema)
-				raw, err := tf.ValueFromJSON([]byte(tt.config), schema.Schema.Type().TerraformType(ctx))
+				raw, err := tf.ValueFromJSON(
+					[]byte(tt.config),
+					schema.Schema.Type().TerraformType(ctx),
+				)
 				if err != nil {
 					t.Fatal(err)
 				}
-				l.(list.ListResourceWithConfigure).Configure(ctx, resource.ConfigureRequest{ProviderData: client}, &resource.ConfigureResponse{})
+				l.(list.ListResourceWithConfigure).Configure(
+					ctx,
+					resource.ConfigureRequest{ProviderData: client},
+					&resource.ConfigureResponse{},
+				)
 				var stream list.ListResultsStream
-				l.List(ctx, list.ListRequest{Config: tfsdk.Config{Schema: schema.Schema, Raw: raw}, IncludeResource: true, Limit: 1, ResourceSchema: resourceSchemas[name](), ResourceIdentitySchema: identity.IdentitySchema}, &stream)
+				l.List(
+					ctx,
+					list.ListRequest{
+						Config:                 tfsdk.Config{Schema: schema.Schema, Raw: raw},
+						IncludeResource:        true,
+						Limit:                  1,
+						ResourceSchema:         resourceSchemas[name](),
+						ResourceIdentitySchema: identity.IdentitySchema,
+					},
+					&stream,
+				)
 				count := 0
 				for result := range stream.Results {
 					if result.Diagnostics.HasError() {

@@ -15,7 +15,10 @@ import (
 var errOperationTimeout = errors.New("resource operation timed out")
 
 // TimeoutAttribute adapts an existing single nested timeouts block to HandleTimeout.
-func TimeoutAttribute(block types.Object, operation string) func(context.Context, time.Duration) (time.Duration, diag.Diagnostics) {
+func TimeoutAttribute(
+	block types.Object,
+	operation string,
+) func(context.Context, time.Duration) (time.Duration, diag.Diagnostics) {
 	return func(_ context.Context, fallback time.Duration) (time.Duration, diag.Diagnostics) {
 		if block.IsNull() {
 			return fallback, nil
@@ -24,7 +27,11 @@ func TimeoutAttribute(block types.Object, operation string) func(context.Context
 		p := path.Root("timeouts").AtName(operation)
 		value, ok := block.Attributes()[operation].(types.String)
 		if block.IsUnknown() || !ok || value.IsUnknown() {
-			d.AddAttributeError(p, "Unknown resource timeout", fmt.Sprintf("timeouts.%s must be known before the operation starts.", operation))
+			d.AddAttributeError(
+				p,
+				"Unknown resource timeout",
+				fmt.Sprintf("timeouts.%s must be known before the operation starts.", operation),
+			)
 			return 0, d
 		}
 		if value.IsNull() {
@@ -32,7 +39,14 @@ func TimeoutAttribute(block types.Object, operation string) func(context.Context
 		}
 		duration, err := time.ParseDuration(value.ValueString())
 		if err != nil || duration <= 0 {
-			d.AddAttributeError(p, "Invalid resource timeout", fmt.Sprintf("Set timeouts.%s to a positive duration such as 30s, 5m or 1h.", operation))
+			d.AddAttributeError(
+				p,
+				"Invalid resource timeout",
+				fmt.Sprintf(
+					"Set timeouts.%s to a positive duration such as 30s, 5m or 1h.",
+					operation,
+				),
+			)
 			return 0, d
 		}
 		return duration, nil
@@ -41,7 +55,12 @@ func TimeoutAttribute(block types.Object, operation string) func(context.Context
 
 // HandleTimeout resolves the operation's configured duration or default and
 // derives a deadline that cannot extend the caller's remaining time budget.
-func HandleTimeout(ctx context.Context, timeoutFunc func(context.Context, time.Duration) (time.Duration, diag.Diagnostics), defaultTimeout time.Duration, d *diag.Diagnostics) (context.Context, context.CancelFunc) {
+func HandleTimeout(
+	ctx context.Context,
+	timeoutFunc func(context.Context, time.Duration) (time.Duration, diag.Diagnostics),
+	defaultTimeout time.Duration,
+	d *diag.Diagnostics,
+) (context.Context, context.CancelFunc) {
 	timeout := defaultTimeout
 	if timeoutFunc != nil {
 		var diags diag.Diagnostics

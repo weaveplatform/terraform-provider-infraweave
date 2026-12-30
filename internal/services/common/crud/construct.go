@@ -2,6 +2,7 @@ package crud
 
 import (
 	"context"
+	"fmt"
 	"strings"
 
 	"github.com/weaveplatform/infraweave/pkg/client/api"
@@ -63,41 +64,40 @@ func selectFields(m object, keys []string) object {
 }
 
 // construct builds the REST body using the operation's field list, defaults and service-specific mappings.
-func (c Client) construct(ctx context.Context, kind string, op Operation, m object, deleting bool) (any, error) {
+func (c Client) construct(
+	ctx context.Context,
+	kind string,
+	op Operation,
+	m object,
+	deleting bool,
+) (any, error) {
 	if op.Fields == "" {
-		return nil, nil
+		return nil, nil //nolint:nilnil // Bodyless operations omit the request payload.
 	}
-	values := object{}
-	for k, v := range m {
-		if v == nil || k == constants.AttrID {
-			continue
-		}
-		if strings.HasSuffix(k, "_wo") {
-			continue
-		}
-		if wo := m[k+"_wo"]; wo != nil {
-			v = wo
-		}
-		values[lowerCamel(k)] = v
-	}
-	for k, v := range m {
-		if strings.HasSuffix(k, "_wo") && v != nil {
-			values[lowerCamel(strings.TrimSuffix(k, "_wo"))] = v
-		}
-	}
-	for key, alias := range map[string]string{"spaceId": "space", "workerPoolId": "workerPool", "idpGroups": "teams", "csr": "certificateSigningRequest", "enableLocalPreview": "localPreviewEnabled", "enableSensitiveOutputsUpload": "enableSensitiveOutputUpload", "private": "privateWorkerPoolRunnerImage", "public": "publicWorkerPoolRunnerImage", "email": "securityEmail", "at": "timestampSchedule", "every": "cronSchedule", "deleteResources": "shouldDeleteResources", "versionNumber": "version", "stackLabel": "labelIdentifier", "input": "inputs"} {
-		if v := values[key]; v != nil {
-			values[alias] = v
-		}
-	}
+	values := requestValues(m)
 	if values["space"] == constants.RootSpaceAlias {
 		slug, e := resolvers.Parent(ctx, c.SDK, constants.RootSpaceAlias)
 		if e != nil {
-			return nil, e
+			return nil, fmt.Errorf("resolve parent: %w", e)
 		}
 		values["space"] = slug
 	}
-	defaults := object{"labels": []any{}, "teams": []any{}, "roleBindings": []any{}, "generateCredentialsInWorker": false, "durationSeconds": constants.DefaultRoleDurationSeconds, "manageState": constants.DefaultManageState, "writeOnly": constants.DefaultWriteOnly, "read": constants.DefaultIntegrationRead, "write": constants.DefaultIntegrationWrite, "priority": constants.DefaultPriority, "reconcile": false, "triggerAlways": false, "enabled": constants.DefaultEnabled, "shouldDeleteResources": false}
+	defaults := object{
+		"labels":                      []any{},
+		"teams":                       []any{},
+		"roleBindings":                []any{},
+		"generateCredentialsInWorker": false,
+		"durationSeconds":             constants.DefaultRoleDurationSeconds,
+		"manageState":                 constants.DefaultManageState,
+		"writeOnly":                   constants.DefaultWriteOnly,
+		"read":                        constants.DefaultIntegrationRead,
+		"write":                       constants.DefaultIntegrationWrite,
+		"priority":                    constants.DefaultPriority,
+		"reconcile":                   false,
+		"triggerAlways":               false,
+		"enabled":                     constants.DefaultEnabled,
+		"shouldDeleteResources":       false,
+	}
 	for k, v := range defaults {
 		if values[k] == nil {
 			values[k] = v
@@ -121,59 +121,11 @@ func (c Client) construct(ctx context.Context, kind string, op Operation, m obje
 			values["oidcClaimMappings"] = oidc["claimMappings"]
 		}
 	case "context":
-		hooks := object{}
-		for k, v := range values {
-			if strings.HasPrefix(k, "before") || strings.HasPrefix(k, "after") {
-				hooks[k] = v
-			}
-		}
-		if len(hooks) > 0 {
-			values["hooks"] = hooks
-		}
+		setContextHooks(values)
 	case "stack", "module":
-		for key, provider := range map[string]string{"raw_git": string(api.VCSProviderGIT), "gitlab": string(api.VCSProviderGITLAB), "github_enterprise": string(api.VCSProviderGITHUBENTERPRISE), "azure_devops": string(api.VCSProviderAZUREDEVOPS), "bitbucket_cloud": string(api.VCSProviderBITBUCKETCLOUD), "bitbucket_datacenter": string(api.VCSProviderBITBUCKETDATACENTER), "spacelift_repo": string(api.VCSProviderINFRAWEAVE)} {
-			if b := block(m, key); b != nil {
-				if values["provider"] != nil {
-					return nil, resterrors.LocalError("choose one repository provider")
-				}
-				values["provider"] = provider
-				values["namespace"] = b["namespace"]
-				values["repositoryURL"] = b["url"]
-				values["vcsIntegrationId"] = b[constants.AttrID]
-			}
+		if err := setVendorConfig(m, values); err != nil {
+			return nil, err
 		}
-		vendor := object{}
-		for _, key := range []string{"opentofu", "terragrunt", "ansible", "cloudformation", "kubernetes", "pulumi"} {
-			if b := block(m, key); b != nil {
-				if key == "cloudformation" {
-					key = "cloudFormation"
-				}
-				if key == "opentofu" {
-					if val, ok := b["externalStateAccess"]; ok {
-						b["externalStateAccessEnabled"] = val
-						delete(b, "externalStateAccess")
-					}
-					if blocks := arr(b["logging"]); len(blocks) > 0 {
-						b["concise"] = obj(blocks[0])["concise"]
-					}
-					delete(b, "logging")
-				}
-				vendor[key] = b
-			}
-		}
-		if len(vendor) > 1 {
-			return nil, resterrors.LocalError("choose one stack vendor")
-		}
-		if len(vendor) == 0 {
-			tf := object{}
-			for k, v := range map[string]string{"version": "terraform_version", "workspace": "terraform_workspace", "workflowTool": "terraform_workflow_tool", "useSmartSanitization": "terraform_smart_sanitization", "externalStateAccessEnabled": "terraform_external_state_access"} {
-				if m[v] != nil {
-					tf[k] = m[v]
-				}
-			}
-			vendor["terraform"] = tf
-		}
-		values["vendorConfig"] = vendor
 	case "idp_group_mapping":
 		values["groupName"] = m["name"]
 	case "scheduled_run":
@@ -192,18 +144,16 @@ func (c Client) construct(ctx context.Context, kind string, op Operation, m obje
 			return nil, e
 		}
 		attr := map[string]string{constants.AttrAPIKeyID: "apiKeyID", constants.AttrUserID: "userID", constants.AttrStackID: "stackID", constants.AttrFlowsProjectID: "flowsProjectID", constants.AttrIDPGroupMappingID: "userGroupID"}[key]
-		return object{attr: m[key], "roleID": m["role_id"], "spaceID": m[constants.AttrSpaceID]}, nil
+		return object{
+			attr:      m[key],
+			"roleID":  m["role_id"],
+			"spaceID": m[constants.AttrSpaceID],
+		}, nil
 	case "named_webhook_secret_header":
 		values["entries"] = []any{object{"key": m["key"], "value": values["value"]}}
 		values["headerKeys"] = []any{m["key"]}
 	case "ai_integration":
-		for _, key := range []string{"openai", "google", "anthropic", "bedrock"} {
-			if b := block(m, key); b != nil {
-				values["provider"] = strings.ToUpper(key)
-				values["providerConfig"] = b
-				values["apiKey"] = b["apiKey"]
-			}
-		}
+		setAIProvider(m, values)
 	case "repo_file":
 		file := selectFields(values, []string{"path", "content", "encrypt", "fileMode"})
 		if deleting {
@@ -225,4 +175,107 @@ func (c Client) construct(ctx context.Context, kind string, op Operation, m obje
 		}
 	}
 	return selectFields(values, fields), nil
+}
+
+// requestValues translates field names and applies write-only overrides.
+func requestValues(m object) object {
+	values := object{}
+	for k, v := range m {
+		if v == nil || k == constants.AttrID {
+			continue
+		}
+		if strings.HasSuffix(k, "_wo") {
+			continue
+		}
+		if wo := m[k+"_wo"]; wo != nil {
+			v = wo
+		}
+		values[lowerCamel(k)] = v
+	}
+	for k, v := range m {
+		if strings.HasSuffix(k, "_wo") && v != nil {
+			values[lowerCamel(strings.TrimSuffix(k, "_wo"))] = v
+		}
+	}
+	for key, alias := range map[string]string{"spaceId": "space", "workerPoolId": "workerPool", "idpGroups": "teams", "csr": "certificateSigningRequest", "enableLocalPreview": "localPreviewEnabled", "enableSensitiveOutputsUpload": "enableSensitiveOutputUpload", "private": "privateWorkerPoolRunnerImage", "public": "publicWorkerPoolRunnerImage", "email": "securityEmail", "at": "timestampSchedule", "every": "cronSchedule", "deleteResources": "shouldDeleteResources", "versionNumber": "version", "stackLabel": "labelIdentifier", "input": "inputs"} {
+		if v := values[key]; v != nil {
+			values[alias] = v
+		}
+	}
+	return values
+}
+
+// setVendorConfig selects a single repository provider and stack engine.
+func setVendorConfig(m, values object) error {
+	for key, provider := range map[string]string{"raw_git": string(api.VCSProviderGIT), "gitlab": string(api.VCSProviderGITLAB), "github_enterprise": string(api.VCSProviderGITHUBENTERPRISE), "azure_devops": string(api.VCSProviderAZUREDEVOPS), "bitbucket_cloud": string(api.VCSProviderBITBUCKETCLOUD), "bitbucket_datacenter": string(api.VCSProviderBITBUCKETDATACENTER), "spacelift_repo": string(api.VCSProviderINFRAWEAVE)} {
+		if b := block(m, key); b != nil {
+			if values["provider"] != nil {
+				return fmt.Errorf(
+					"construct request: %w",
+					resterrors.LocalError("choose one repository provider"),
+				)
+			}
+			values["provider"] = provider
+			values["namespace"] = b["namespace"]
+			values["repositoryURL"] = b["url"]
+			values["vcsIntegrationId"] = b[constants.AttrID]
+		}
+	}
+	vendor := object{}
+	for _, key := range []string{"opentofu", "terragrunt", "ansible", "cloudformation", "kubernetes", "pulumi"} {
+		if b := block(m, key); b != nil {
+			if key == "cloudformation" {
+				key = "cloudFormation"
+			}
+			if key == "opentofu" {
+				if val, ok := b["externalStateAccess"]; ok {
+					b["externalStateAccessEnabled"] = val
+					delete(b, "externalStateAccess")
+				}
+				if blocks := arr(b["logging"]); len(blocks) > 0 {
+					b["concise"] = obj(blocks[0])["concise"]
+				}
+				delete(b, "logging")
+			}
+			vendor[key] = b
+		}
+	}
+	if len(vendor) > 1 {
+		return fmt.Errorf("construct request: %w", resterrors.LocalError("choose one stack vendor"))
+	}
+	if len(vendor) == 0 {
+		tf := object{}
+		for k, v := range map[string]string{"version": "terraform_version", "workspace": "terraform_workspace", "workflowTool": "terraform_workflow_tool", "useSmartSanitization": "terraform_smart_sanitization", "externalStateAccessEnabled": "terraform_external_state_access"} {
+			if m[v] != nil {
+				tf[k] = m[v]
+			}
+		}
+		vendor["terraform"] = tf
+	}
+	values["vendorConfig"] = vendor
+	return nil
+}
+
+// setContextHooks groups before and after commands under the REST hooks object.
+func setContextHooks(values object) {
+	hooks := object{}
+	for k, v := range values {
+		if strings.HasPrefix(k, "before") || strings.HasPrefix(k, "after") {
+			hooks[k] = v
+		}
+	}
+	if len(hooks) > 0 {
+		values["hooks"] = hooks
+	}
+}
+
+// setAIProvider flattens provider-specific configuration for the integration endpoint.
+func setAIProvider(m, values object) {
+	for _, key := range []string{"openai", "google", "anthropic", "bedrock"} {
+		if b := block(m, key); b != nil {
+			values["provider"] = strings.ToUpper(key)
+			values["providerConfig"] = b
+			values["apiKey"] = b["apiKey"]
+		}
+	}
 }

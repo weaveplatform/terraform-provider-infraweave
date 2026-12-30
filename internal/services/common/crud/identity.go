@@ -8,11 +8,16 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
 	"github.com/hashicorp/terraform-plugin-framework/types"
+
 	"github.com/weaveplatform/terraform-provider-infraweave/internal/constants"
 )
 
 // SetIdentity publishes the same ID and route parameters for refresh and list results.
-func SetIdentity(ctx context.Context, identity *tfsdk.ResourceIdentity, fields map[string]any) diag.Diagnostics {
+func SetIdentity(
+	ctx context.Context,
+	identity *tfsdk.ResourceIdentity,
+	fields map[string]any,
+) diag.Diagnostics {
 	var d diag.Diagnostics
 	if identity == nil {
 		return nil
@@ -33,7 +38,11 @@ func SetIdentity(ctx context.Context, identity *tfsdk.ResourceIdentity, fields m
 
 // ImportIdentity seeds the first Read directly from a Terraform query identity.
 // String imports continue to use the resource's legacy ID parser.
-func ImportIdentity(ctx context.Context, q resource.ImportStateRequest, r *resource.ImportStateResponse) bool {
+func ImportIdentity(
+	ctx context.Context,
+	q resource.ImportStateRequest,
+	r *resource.ImportStateResponse,
+) bool {
 	if q.ID != "" || q.Identity == nil || q.Identity.Raw.IsNull() {
 		return false
 	}

@@ -3,6 +3,7 @@ package crud
 import (
 	"context"
 	"errors"
+	"fmt"
 	"net/http"
 	"net/url"
 	"strings"
@@ -11,6 +12,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
+
 	"github.com/weaveplatform/terraform-provider-infraweave/internal/constants"
 	"github.com/weaveplatform/terraform-provider-infraweave/internal/services/common/convert"
 	resterrors "github.com/weaveplatform/terraform-provider-infraweave/internal/services/common/errors/rest"
@@ -23,7 +25,11 @@ func identity(kind string, m, v object) string {
 	case "environment_variable", "mounted_file":
 		for _, parent := range []string{"context", "stack", "module"} {
 			if p := str(m[parent+"_id"]); p != "" {
-				return parent + constants.ImportIDSeparator + p + constants.ImportIDSeparator + first(m, constants.AttrName, constants.AttrRelativePath)
+				return parent + constants.ImportIDSeparator + p + constants.ImportIDSeparator + first(
+					m,
+					constants.AttrName,
+					constants.AttrRelativePath,
+				)
 			}
 		}
 	case "scheduled_run", "scheduled_task", "scheduled_delete_stack":
@@ -34,15 +40,29 @@ func identity(kind string, m, v object) string {
 	case "security_email", "audit_trail_webhook", "default_runner_image":
 		return kind
 	case "named_webhook_secret_header":
-		return str(m[constants.AttrWebhookID]) + constants.ImportIDSeparator + str(m[constants.AttrKey])
-	case "stack_destructor", "stack_activator", "drift_detection", "aws_role", "stack_aws_role", "gcp_service_account", "stack_gcp_service_account":
+		return str(
+			m[constants.AttrWebhookID],
+		) + constants.ImportIDSeparator + str(
+			m[constants.AttrKey],
+		)
+	case "stack_destructor",
+		"stack_activator",
+		"drift_detection",
+		"aws_role",
+		"stack_aws_role",
+		"gcp_service_account",
+		"stack_gcp_service_account":
 		return first(m, constants.AttrStackID, constants.AttrModuleID)
 	case "worker_pool_recycle":
 		return constants.WorkerPoolRecyclePrefix + str(m[constants.AttrWorkerPoolID])
 	case "azure_integration_consent":
 		return str(m[constants.AttrIntegrationID])
 	case "repo_file":
-		return str(m[constants.AttrRepoID]) + constants.ImportIDSeparator + str(m[constants.AttrPath])
+		return str(
+			m[constants.AttrRepoID],
+		) + constants.ImportIDSeparator + str(
+			m[constants.AttrPath],
+		)
 	}
 	return id
 }
@@ -61,7 +81,12 @@ type Request struct {
 func (r *Request) Body() any { return r.body }
 
 // Construct prepares a create or update request and checks whether the target identity has changed.
-func (c Client) Construct(ctx context.Context, b Contract, m, old object, d *diag.Diagnostics) *Request {
+func (c Client) Construct(
+	ctx context.Context,
+	b Contract,
+	m, old object,
+	d *diag.Diagnostics,
+) *Request {
 	op := b.Create
 	if old != nil {
 		op = b.Update
@@ -148,7 +173,12 @@ func (c Client) Write(ctx context.Context, req *Request) (*WriteResult, error) {
 		if old != nil {
 			v["csr"] = old["csr"]
 			if m["csr"] != nil && m["csr"] != old["csr"] {
-				if err := c.resetWorker(ctx, str(old[constants.AttrID]), str(m["csr"]), v); err != nil {
+				if err := c.resetWorker(
+					ctx,
+					str(old[constants.AttrID]),
+					str(m["csr"]),
+					v,
+				); err != nil {
 					return nil, err
 				}
 			}
@@ -159,7 +189,9 @@ func (c Client) Write(ctx context.Context, req *Request) (*WriteResult, error) {
 		id = str(old[constants.AttrID])
 	}
 	if id == "" {
-		return nil, resterrors.LocalError(op.Name + " returned no identifier. Inspect the remote object before retrying.")
+		return nil, fmt.Errorf("write resource: %w", resterrors.LocalError(
+			op.Name+" returned no identifier. Inspect the remote object before retrying.",
+		))
 	}
 	result := &WriteResult{ID: id, Seed: map[string]string{}}
 	for _, key := range []string{constants.AttrScheduleID, constants.AttrAttachmentID, "secret", "private_key", "config", "csr", "webhook_secret", "webhook_password"} {
@@ -190,36 +222,40 @@ func (c Client) Wait(ctx context.Context, req *Request, result *WriteResult) err
 
 // Delete verifies ambiguous missing-object responses before reporting success.
 func (c Client) Delete(ctx context.Context, b Contract, m object) error {
-	if b.Delete.Name == "" || b.Type == "stack_activator" || b.Type == "stack_destructor" && m["deactivated"] == true {
+	if b.Delete.Name == "" || b.Type == "stack_activator" ||
+		b.Type == "stack_destructor" && m["deactivated"] == true {
 		return nil
 	}
 	p, err := route(b.Type, b.Delete, m)
 	if err != nil {
-		return resterrors.LocalError("Invalid delete target: " + err.Error())
+		return fmt.Errorf(
+			"write resource: %w",
+			resterrors.LocalError("Invalid delete target: "+err.Error()),
+		)
 	}
 	if b.Type == "stack_destructor" {
 		if m["discard_runs"] == true {
 			if _, err = c.call(ctx, http.MethodPost, p+"/runs/discard-all", object{}); err != nil {
-				return resterrors.Dependency(err)
+				return fmt.Errorf("delete resource: %w", resterrors.Dependency(err))
 			}
 		}
 		p += "?destroyResources=true"
 	}
 	body, err := c.construct(ctx, b.Type, b.Delete, m, true)
 	if err != nil {
-		return resterrors.Dependency(err)
+		return fmt.Errorf("delete resource: %w", resterrors.Dependency(err))
 	}
 	_, err = c.call(ctx, b.Delete.Method, p, body)
 	if errors.Is(err, missing) {
 		// An absent route and an absent object can both return 404.
 		if b.Delete.Method != http.MethodDelete {
-			return resterrors.StatusError(http.StatusNotFound)
+			return fmt.Errorf("write resource: %w", resterrors.StatusError(http.StatusNotFound))
 		}
 		if _, check := c.fetch(ctx, b, m); !errors.Is(check, missing) {
 			if check != nil {
-				return resterrors.Dependency(check)
+				return fmt.Errorf("delete resource: %w", resterrors.Dependency(check))
 			}
-			return resterrors.StatusError(http.StatusNotFound)
+			return fmt.Errorf("write resource: %w", resterrors.StatusError(http.StatusNotFound))
 		}
 	}
 	if err != nil || b.Type != "stack_destructor" {
@@ -231,18 +267,26 @@ func (c Client) Delete(ctx context.Context, b Contract, m object) error {
 			return err
 		}
 		if v["deleting"] != true {
-			return resterrors.LocalError("Stack still exists and is not marked for deletion.")
+			return fmt.Errorf(
+				"write resource: %w",
+				resterrors.LocalError("Stack still exists and is not marked for deletion."),
+			)
 		}
 		select {
 		case <-ctx.Done():
-			return ctx.Err()
+			return fmt.Errorf("delete resource: %w", ctx.Err())
 		case <-time.After(constants.DefaultPollingInterval):
 		}
 	}
 }
 
 // ImportState parses the import identifier and seeds the attributes needed for the first refresh.
-func (c Client) ImportState(ctx context.Context, b Contract, q resource.ImportStateRequest, r *resource.ImportStateResponse) {
+func (c Client) ImportState(
+	ctx context.Context,
+	b Contract,
+	q resource.ImportStateRequest,
+	r *resource.ImportStateResponse,
+) {
 	parts := strings.SplitN(q.ID, constants.ImportIDSeparator, constants.ImportIDMaxParts)
 	fields := object{constants.AttrID: q.ID}
 	invalid := func() { r.Diagnostics.AddError("Invalid import ID", "Check the import format for infraweave_"+b.Type) }
@@ -252,7 +296,8 @@ func (c Client) ImportState(ctx context.Context, b Contract, q resource.ImportSt
 	}
 	switch b.Type {
 	case "template_version":
-		if len(q.ID) < constants.ImportULIDLength+2 || q.ID[len(q.ID)-constants.ImportULIDLength-1] != '-' {
+		if len(q.ID) < constants.ImportULIDLength+2 ||
+			q.ID[len(q.ID)-constants.ImportULIDLength-1] != '-' {
 			invalid()
 			return
 		}
@@ -266,37 +311,9 @@ func (c Client) ImportState(ctx context.Context, b Contract, q resource.ImportSt
 		fields[constants.AttrStackID] = parts[0]
 		fields[constants.AttrID] = parts[1]
 	case "role_attachment":
-		if len(parts) != 2 {
-			invalid()
+		if !c.importRoleBinding(ctx, parts, fields, r, invalid) {
 			return
 		}
-		field := map[string]string{"API": constants.AttrAPIKeyID, "IDP": constants.AttrIDPGroupMappingID, "USER": constants.AttrUserID, "STACK": constants.AttrStackID, "FLOWS": constants.AttrFlowsProjectID}[parts[0]]
-		if field == "" {
-			invalid()
-			return
-		}
-		prefix, _, e := roleBinding(object{field: "subject"})
-		id, err := segment(parts[1])
-		if e != nil || err != nil {
-			invalid()
-			return
-		}
-		data, e := c.call(ctx, http.MethodGet, prefix+"/"+id, nil)
-		if e != nil {
-			r.Diagnostics.AddError("Cannot import role binding", e.Error())
-			return
-		}
-		key := map[string]string{"API": "apiKey", "IDP": "userGroup", "USER": "user", "STACK": "stack", "FLOWS": "flowsProject"}[parts[0]]
-		subject := first(obj(data), key+"ID", key+"Id")
-		if subject == "" {
-			subject = str(obj(obj(data)[key])[constants.AttrID])
-		}
-		if subject == "" {
-			invalid()
-			return
-		}
-		fields[field] = subject
-		fields[constants.AttrID] = parts[1]
 	case "stack_dependency_reference":
 		if len(parts) != 3 {
 			invalid()
@@ -307,7 +324,12 @@ func (c Client) ImportState(ctx context.Context, b Contract, q resource.ImportSt
 			invalid()
 			return
 		}
-		data, e := c.call(ctx, http.MethodGet, "/stacks/"+owner+"/dependency?dependsOnStackId="+url.QueryEscape(parts[1]), nil)
+		data, e := c.call(
+			ctx,
+			http.MethodGet,
+			"/stacks/"+owner+"/dependency?dependsOnStackId="+url.QueryEscape(parts[1]),
+			nil,
+		)
 		if e != nil {
 			r.Diagnostics.AddError("Cannot import dependency reference", e.Error())
 			return
@@ -323,8 +345,16 @@ func (c Client) ImportState(ctx context.Context, b Contract, q resource.ImportSt
 	case "run", "version":
 		r.Diagnostics.AddError("Import unavailable", "Upstream has no importer for this type.")
 		return
-	case "environment_variable", "mounted_file", "webhook", "drift_detection", "aws_role", "stack_aws_role", "gcp_service_account", "stack_gcp_service_account":
-		if len(parts) < 2 || (parts[0] != "stack" && parts[0] != "module" && parts[0] != "context") {
+	case "environment_variable",
+		"mounted_file",
+		"webhook",
+		"drift_detection",
+		"aws_role",
+		"stack_aws_role",
+		"gcp_service_account",
+		"stack_gcp_service_account":
+		if len(parts) < 2 ||
+			(parts[0] != "stack" && parts[0] != "module" && parts[0] != "context") {
 			invalid()
 			return
 		}
@@ -336,37 +366,98 @@ func (c Client) ImportState(ctx context.Context, b Contract, q resource.ImportSt
 			}
 			fields[key] = parts[2]
 		}
-	case "scheduled_run", "scheduled_task", "scheduled_delete_stack", "template_deployment", "context_attachment", "policy_attachment", "aws_integration_attachment", "azure_integration_attachment", "stack_dependency":
+	case "scheduled_run",
+		"scheduled_task",
+		"scheduled_delete_stack",
+		"template_deployment",
+		"context_attachment",
+		"policy_attachment",
+		"aws_integration_attachment",
+		"azure_integration_attachment",
+		"stack_dependency":
 		if len(parts) != 2 {
 			invalid()
 			return
 		}
-		switch b.Type {
-		case "template_deployment":
-			fields[constants.AttrTemplateID] = parts[0]
-			fields[constants.AttrID] = parts[1]
-		case "stack_dependency":
-			fields[constants.AttrStackID] = parts[0]
-			fields[constants.AttrDependsOnStackID] = parts[1]
-		case "context_attachment", "policy_attachment", "aws_integration_attachment", "azure_integration_attachment":
-			key := map[string]string{"context_attachment": constants.AttrContextID, "policy_attachment": constants.AttrPolicyID}[b.Type]
-			if key == "" {
-				key = constants.AttrIntegrationID
-			}
-			fields[key] = parts[0]
-			fields[constants.AttrStackID] = parts[1]
-		default:
-			fields[constants.AttrStackID] = parts[0]
-			fields[constants.AttrScheduleID] = parts[1]
-		}
+		setPairIdentity(b.Type, parts, fields)
 	case "stack_destructor", "stack_activator":
 		fields[constants.AttrStackID] = q.ID
 	case "worker_pool_recycle":
-		fields[constants.AttrWorkerPoolID] = strings.TrimPrefix(q.ID, constants.WorkerPoolRecyclePrefix)
+		fields[constants.AttrWorkerPoolID] = strings.TrimPrefix(
+			q.ID,
+			constants.WorkerPoolRecyclePrefix,
+		)
 	case "azure_integration_consent":
 		fields[constants.AttrIntegrationID] = q.ID
 	}
 	for k, v := range fields {
 		r.Diagnostics.Append(r.State.SetAttribute(ctx, path.Root(k), v)...)
 	}
+}
+
+// setPairIdentity expands a validated two-part import ID.
+func setPairIdentity(kind string, parts []string, fields object) {
+	switch kind {
+	case "template_deployment":
+		fields[constants.AttrTemplateID] = parts[0]
+		fields[constants.AttrID] = parts[1]
+	case "stack_dependency":
+		fields[constants.AttrStackID] = parts[0]
+		fields[constants.AttrDependsOnStackID] = parts[1]
+	case "context_attachment",
+		"policy_attachment",
+		"aws_integration_attachment",
+		"azure_integration_attachment":
+		key := map[string]string{"context_attachment": constants.AttrContextID, "policy_attachment": constants.AttrPolicyID}[kind]
+		if key == "" {
+			key = constants.AttrIntegrationID
+		}
+		fields[key] = parts[0]
+		fields[constants.AttrStackID] = parts[1]
+	default:
+		fields[constants.AttrStackID] = parts[0]
+		fields[constants.AttrScheduleID] = parts[1]
+	}
+}
+
+// importRoleBinding resolves the subject omitted from a legacy role binding ID.
+func (c Client) importRoleBinding(
+	ctx context.Context,
+	parts []string,
+	fields object,
+	r *resource.ImportStateResponse,
+	invalid func(),
+) bool {
+	if len(parts) != 2 {
+		invalid()
+		return false
+	}
+	field := map[string]string{"API": constants.AttrAPIKeyID, "IDP": constants.AttrIDPGroupMappingID, "USER": constants.AttrUserID, "STACK": constants.AttrStackID, "FLOWS": constants.AttrFlowsProjectID}[parts[0]]
+	if field == "" {
+		invalid()
+		return false
+	}
+	prefix, _, e := roleBinding(object{field: "subject"})
+	id, err := segment(parts[1])
+	if e != nil || err != nil {
+		invalid()
+		return false
+	}
+	data, e := c.call(ctx, http.MethodGet, prefix+"/"+id, nil)
+	if e != nil {
+		r.Diagnostics.AddError("Cannot import role binding", e.Error())
+		return false
+	}
+	key := map[string]string{"API": "apiKey", "IDP": "userGroup", "USER": "user", "STACK": "stack", "FLOWS": "flowsProject"}[parts[0]]
+	subject := first(obj(data), key+"ID", key+"Id")
+	if subject == "" {
+		subject = str(obj(obj(data)[key])[constants.AttrID])
+	}
+	if subject == "" {
+		invalid()
+		return false
+	}
+	fields[field] = subject
+	fields[constants.AttrID] = parts[1]
+	return true
 }

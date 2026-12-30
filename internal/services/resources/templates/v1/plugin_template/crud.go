@@ -194,47 +194,7 @@ func (r *PluginTemplateResource) Update(ctx context.Context, req resource.Update
 	}
 	defer cancel()
 
-	requestBody := r.constructResource(ctx, &plan, &state, req.Config, &resp.Diagnostics)
-	if resp.Diagnostics.HasError() {
-		return
-	}
-
-	updatedResource, err := r.Write(ctx, requestBody)
-	if err != nil {
-		errors.HandleRESTError(ctx, err, resp, constants.TfOperationUpdate, r.WritePermissions[constants.TfOperationUpdate])
-		return
-	}
-
-	plan.ID = types.StringValue(updatedResource.ID)
-
-	resp.Diagnostics.Append(resp.State.Set(ctx, &plan)...)
-	if resp.Diagnostics.HasError() {
-		return
-	}
-	resp.Diagnostics.Append(crud.SetIdentity(ctx, resp.Identity, plan.fields())...)
-	if resp.Diagnostics.HasError() {
-		return
-	}
-
-	readReq := resource.ReadRequest{State: resp.State, ProviderMeta: req.ProviderMeta, Identity: resp.Identity}
-	resp.Diagnostics.Append(crud.SetPartialState(&resp.State)...)
-	if resp.Diagnostics.HasError() {
-		return
-	}
-	stateContainer := &crud.UpdateResponseContainer{UpdateResponse: resp}
-
-	opts := crud.DefaultReadWithRetryOptions()
-	opts.Operation = constants.TfOperationUpdate
-	opts.ResourceTypeName = ResourceName
-	opts.ConsistencyPredicate = crud.AttributesMatchPredicate(req.Plan)
-
-	err = crud.ReadWithRetry(ctx, r.Read, readReq, stateContainer, opts)
-	if err != nil {
-		resp.Diagnostics.AddError("Error reading resource state after update", fmt.Sprintf("Could not read resource state: %s: %s", ResourceName, err.Error()))
-		return
-	}
-
-	tflog.Debug(ctx, fmt.Sprintf("Finished updating %s with ID: %s", ResourceName, state.ID.ValueString()))
+	resp.Diagnostics.AddError("Replacement required", "This resource has no update operation.")
 }
 
 // Delete handles the Delete operation for the infraweave_plugin_template resource.
